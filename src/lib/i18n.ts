@@ -403,6 +403,6 @@ const BN: Record<string, string> = {
 
 export function translateUiText(value: string, language: AppLanguage = getAppLanguage()): string {
   if (language !== 'bn') return value;
-  const key = value.replace(/&amp;/g, '&').replace(/&ldquo;/g, '“').replace(/&rdquo;/g, '”').replace(/\\s+/g, ' ').trim();
+  const key = value.replace(/&amp;/g, '&').replace(/&ldquo;/g, '“').replace(/&rdquo;/g, '”').replace(/\s+/g, ' ').trim();
   return BN[key] ?? value;
 }
