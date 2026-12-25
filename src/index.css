@@ -359,3 +359,265 @@ body {
 #main-content :where(input, select, textarea) {
   border-radius: 0.85rem;
 }
+
+
+/* ============================================================
+   PORIKKHA GHOR — PLATFORM-WIDE EXPERIENCE
+   Shared visual language for public, student, exam, admin & root.
+   ============================================================ */
+
+:root {
+  --pg-navy: #142b52;
+  --pg-blue: #2563eb;
+  --pg-teal: #14b8a6;
+  --pg-radius: 1.35rem;
+  --pg-shadow: 0 12px 34px rgba(20, 43, 82, 0.065);
+  --pg-shadow-hover: 0 20px 48px rgba(20, 43, 82, 0.12);
+}
+
+.dark {
+  --pg-shadow: 0 12px 34px rgba(0, 0, 0, 0.18);
+  --pg-shadow-hover: 0 20px 48px rgba(0, 0, 0, 0.28);
+}
+
+/* Give every route the same soft, atmospheric canvas. */
+body {
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(ellipse at 7% 0%, rgba(37, 99, 235, 0.055), transparent 32rem),
+    radial-gradient(ellipse at 94% 14%, rgba(20, 184, 166, 0.045), transparent 30rem);
+  background-attachment: fixed;
+}
+
+.dark body {
+  background-image:
+    radial-gradient(ellipse at 7% 0%, rgba(37, 99, 235, 0.10), transparent 32rem),
+    radial-gradient(ellipse at 94% 14%, rgba(20, 184, 166, 0.07), transparent 30rem);
+}
+
+/* App headers, sidebars and bottom navigation share the landing-page glass finish. */
+[data-console] > aside {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  border-color: var(--border-hairline);
+  box-shadow: 8px 0 32px rgba(15, 23, 42, 0.035);
+}
+
+[data-console] > div > header,
+[data-console="student"] > div > header,
+[data-console] nav[aria-label="Mobile quick navigation"] {
+  background-color: color-mix(in srgb, var(--bg-surface) 88%, transparent);
+  backdrop-filter: blur(20px) saturate(1.25);
+  -webkit-backdrop-filter: blur(20px) saturate(1.25);
+}
+
+[data-console] header {
+  border-color: var(--border-hairline);
+}
+
+[data-console="student"] aside {
+  background-image: linear-gradient(180deg, rgba(37, 99, 235, 0.045), transparent 28rem);
+}
+
+[data-console="student"] nav button[aria-current="page"] {
+  background: linear-gradient(100deg, rgba(37, 99, 235, 0.12), rgba(20, 184, 166, 0.07));
+  color: var(--brand-blue);
+  box-shadow: inset 3px 0 0 var(--brand-teal), 0 6px 18px rgba(37, 99, 235, 0.06);
+}
+
+[data-console="admin"] aside {
+  background-image: linear-gradient(180deg, rgba(37, 99, 235, 0.10), transparent 34rem);
+}
+
+[data-console="root"] aside {
+  background-image: linear-gradient(180deg, rgba(20, 184, 166, 0.11), transparent 34rem);
+}
+
+/* The landing page's rounded, layered card language across every working screen. */
+#main-content:not([data-exam-focus]) .rounded-xl.border,
+#main-content:not([data-exam-focus]) .rounded-2xl.border,
+#main-content:not([data-exam-focus]) .rounded-3xl.border,
+[data-console] main:not([data-exam-focus]) .rounded-xl.border,
+[data-console] main:not([data-exam-focus]) .rounded-2xl.border,
+[data-console] main:not([data-exam-focus]) .rounded-3xl.border {
+  border-color: var(--border-hairline);
+  border-radius: var(--pg-radius);
+  box-shadow: var(--pg-shadow);
+  transition: transform 220ms var(--ease-out-expo), box-shadow 220ms var(--ease-out-expo), border-color 180ms var(--ease-standard);
+}
+
+#main-content:not([data-exam-focus]) .rounded-xl.border:hover,
+#main-content:not([data-exam-focus]) .rounded-2xl.border:hover,
+#main-content:not([data-exam-focus]) .rounded-3xl.border:hover,
+[data-console] main:not([data-exam-focus]) .rounded-xl.border:hover,
+[data-console] main:not([data-exam-focus]) .rounded-2xl.border:hover,
+[data-console] main:not([data-exam-focus]) .rounded-3xl.border:hover {
+  border-color: color-mix(in srgb, var(--brand-blue) 26%, var(--border-hairline));
+  box-shadow: var(--pg-shadow-hover);
+}
+
+#main-content:not([data-exam-focus]) .bg-white,
+[data-console] main:not([data-exam-focus]) .bg-white {
+  background-color: var(--bg-surface);
+}
+
+#main-content:not([data-exam-focus]) :where(input, select, textarea),
+[data-console] main:not([data-exam-focus]) :where(input, select, textarea) {
+  border-radius: 0.9rem;
+  transition: border-color 180ms var(--ease-standard), box-shadow 180ms var(--ease-standard), background-color 180ms var(--ease-standard);
+}
+
+#main-content:not([data-exam-focus]) :where(input, select, textarea):focus,
+[data-console] main:not([data-exam-focus]) :where(input, select, textarea):focus {
+  border-color: var(--brand-blue);
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.10);
+}
+
+/* Page-to-page entrance and gentle staggered content reveals. */
+@keyframes pg-page-enter {
+  from { opacity: 0; transform: translate3d(0, 12px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes pg-card-enter {
+  from { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.992); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+main[data-page-motion] {
+  animation: pg-page-enter 360ms var(--ease-out-expo) both;
+}
+
+main[data-page-motion] > :first-child > :is(section, article),
+main[data-page-motion] > :first-child > .grid > *,
+main[data-page-motion] > :is(section, article),
+main[data-page-motion] > .grid > * {
+  animation: pg-card-enter 420ms var(--ease-out-expo) both;
+}
+
+main[data-page-motion] > :first-child > :nth-child(2),
+main[data-page-motion] > .grid > :nth-child(2) { animation-delay: 45ms; }
+main[data-page-motion] > :first-child > :nth-child(3),
+main[data-page-motion] > .grid > :nth-child(3) { animation-delay: 90ms; }
+main[data-page-motion] > :first-child > :nth-child(4),
+main[data-page-motion] > .grid > :nth-child(4) { animation-delay: 135ms; }
+main[data-page-motion] > :first-child > :nth-child(5),
+main[data-page-motion] > .grid > :nth-child(5) { animation-delay: 180ms; }
+
+/* Make interactive tiles feel tactile without turning tables into floating cards. */
+#main-content:not([data-exam-focus]) :where(button.group, a.group, article.group, [role="button"].group) {
+  transition: transform 220ms var(--ease-out-expo), box-shadow 220ms var(--ease-out-expo), border-color 180ms var(--ease-standard);
+}
+
+#main-content:not([data-exam-focus]) :where(button.group, a.group, article.group, [role="button"].group):hover {
+  transform: translateY(-3px);
+}
+
+:where(button, a) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:where(button:not(:disabled), a) {
+  transition: color 160ms var(--ease-standard), background-color 160ms var(--ease-standard), border-color 160ms var(--ease-standard), box-shadow 160ms var(--ease-standard), transform 180ms var(--ease-out-expo);
+}
+
+:where(button:not(:disabled):active) {
+  transform: scale(0.985);
+}
+
+/* Keep the actual timed exam interface calm, fast and predictable. */
+#main-content[data-exam-focus] {
+  animation: none;
+}
+
+#main-content[data-exam-focus] > section {
+  box-shadow: 0 10px 30px rgba(20, 43, 82, 0.045);
+}
+
+#main-content[data-exam-focus] :where(button, a) {
+  transition-duration: 120ms;
+}
+
+#main-content[data-exam-focus] :where(button:not(:disabled):active) {
+  transform: none;
+}
+
+/* Responsive canvas, form controls and mobile console ergonomics. */
+@media (max-width: 1023px) {
+  [data-console] > aside {
+    display: none;
+  }
+
+  [data-console] main,
+  #main-content {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  [data-console="student"] main {
+    padding-left: clamp(1rem, 4vw, 1.5rem);
+    padding-right: clamp(1rem, 4vw, 1.5rem);
+  }
+
+  [data-console] main :where(table) {
+    min-width: 640px;
+  }
+
+  [data-console] main :where(.overflow-x-auto) {
+    max-width: 100%;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+@media (max-width: 640px) {
+  #main-content:not([data-exam-focus]) {
+    padding-top: 1.25rem;
+  }
+
+  #main-content:not([data-exam-focus]) h1 {
+    font-size: clamp(1.45rem, 6vw, 2rem);
+    line-height: 1.2;
+  }
+
+  #main-content:not([data-exam-focus]) .grid {
+    min-width: 0;
+  }
+
+  #main-content:not([data-exam-focus]) :where(input, select, textarea, button) {
+    max-width: 100%;
+  }
+
+  [data-console] > div > header {
+    min-width: 0;
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
+  [data-console] > div > header h1 {
+    max-width: min(48vw, 16rem);
+  }
+
+  [data-console="student"] nav[aria-label="Mobile quick navigation"] {
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    box-shadow: 0 -8px 28px rgba(15, 23, 42, 0.07);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body { background-attachment: initial; }
+  main[data-page-motion],
+  main[data-page-motion] > :first-child > :is(section, article),
+  main[data-page-motion] > :first-child > .grid > *,
+  main[data-page-motion] > :is(section, article),
+  main[data-page-motion] > .grid > * {
+    animation: none !important;
+  }
+  #main-content:not([data-exam-focus]) :where(button.group, a.group, article.group, [role="button"].group) {
+    transition: none !important;
+  }
+  :where(button:not(:disabled):active) { transform: none !important; }
+}
