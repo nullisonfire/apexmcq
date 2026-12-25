@@ -174,7 +174,7 @@ export function PublicHeader() {
               onClick={toggleTheme}
               className="w-full min-h-[44px] flex items-center justify-between px-3 rounded-lg border border-[var(--border-hairline)] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
             >
-              <span><L>Appearance</L>/span>
+              <span><L>Appearance</L></span>
               <span className="inline-flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
                 {theme === 'dark' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
                 {theme === 'dark' ? 'Light' : 'Dark'}
@@ -221,7 +221,7 @@ export function PublicHeader() {
                 className="w-full min-h-[44px] flex items-center gap-2.5 px-3.5 py-2.5 text-sm font-medium text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 rounded-lg cursor-pointer"
               >
                 <Shield className="w-4 h-4 shrink-0" />
-                <span><L>Admin Console</L>/span>
+                <span><L>Admin Console</L></span>
               </button>
               {role === 'root' && (
                 <button
@@ -230,7 +230,7 @@ export function PublicHeader() {
                   className="w-full min-h-[44px] flex items-center gap-2.5 px-3.5 py-2.5 text-sm font-medium text-amber-800 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/40 rounded-lg cursor-pointer"
                 >
                   <ShieldAlert className="w-4 h-4 shrink-0" />
-                  <span><L>Root Console</L>/span>
+                  <span><L>Root Console</L></span>
                 </button>
               )}
             </div>
@@ -474,7 +474,7 @@ export function StudentShell({
                 } py-2 rounded-lg text-sm font-medium text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 cursor-pointer`}
               >
                 <Shield className="w-4 h-4 shrink-0" />
-                {!collapsed && <span><L>Admin Console</L>/span>}
+                {!collapsed && <span><L>Admin Console</L></span>}
               </button>
               {role === 'root' && (
                 <button
@@ -486,7 +486,7 @@ export function StudentShell({
                   } py-2 rounded-lg text-sm font-medium text-amber-800 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/40 cursor-pointer`}
                 >
                   <ShieldAlert className="w-4 h-4 shrink-0" />
-                  {!collapsed && <span><L>Root Console</L>/span>}
+                  {!collapsed && <span><L>Root Console</L></span>}
                 </button>
               )}
             </div>
@@ -515,7 +515,7 @@ export function StudentShell({
                 } py-2 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer`}
               >
                 <LogOut className="w-4 h-4 shrink-0" />
-                {!collapsed && <span><L>Sign Out</L>/span>}
+                {!collapsed && <span><L>Sign Out</L></span>}
               </button>
             </>
           ) : (
@@ -555,7 +555,7 @@ export function StudentShell({
                 className="w-full min-h-[44px] flex items-center gap-2 px-3 rounded-lg border border-[var(--border-hairline)] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
               >
                 <LogOut className="w-4 h-4" />
-                <span><L>Sign Out</L>/span>
+                <span><L>Sign Out</L></span>
               </button>
             </div>
           ) : (
@@ -609,14 +609,14 @@ export function StudentShell({
 
           {(role === 'admin' || role === 'root') && (
             <div className="pt-3 border-t border-[var(--border-hairline)] space-y-1">
-              <p className="px-3 pb-1 text-[11px] font-medium text-slate-400"><L>Management Consoles</L>/p>
+              <p className="px-3 pb-1 text-[11px] font-medium text-slate-400"><L>Management Consoles</L></p>
               <button
                 type="button"
                 onClick={() => handleNav('/admin')}
                 className="w-full min-h-[44px] flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 cursor-pointer"
               >
                 <Shield className="w-4 h-4" />
-                <span><L>Admin Console</L>/span>
+                <span><L>Admin Console</L></span>
               </button>
               {role === 'root' && (
                 <button
@@ -625,7 +625,7 @@ export function StudentShell({
                   className="w-full min-h-[44px] flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium text-amber-800 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/40 cursor-pointer"
                 >
                   <ShieldAlert className="w-4 h-4" />
-                  <span><L>Root Console</L>/span>
+                  <span><L>Root Console</L></span>
                 </button>
               )}
             </div>
@@ -715,7 +715,7 @@ export function StudentShell({
             className="flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 cursor-pointer relative"
           >
             <Menu className="w-4 h-4 shrink-0" />
-            <span><L>More</L>/span>
+            <span><L>More</L></span>
             {unreadCount > 0 && (
               <span
                 aria-label={`${unreadCount} unread notifications`}
