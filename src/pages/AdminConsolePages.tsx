@@ -294,7 +294,7 @@ export function AdminConsoleRouter({ subPath }: { subPath: string }) {
       return (
         <div key={grp} className="pt-3 first:pt-0">
           {!isCollapsed && (
-            <p className="px-3 pb-1 text-[11px] font-medium text-slate-400">{grp}</p>
+            <p className="px-3 pb-1 text-[11px] font-medium text-slate-400">{t(grp)}</p>
           )}
           <div className="space-y-0.5">
             {items.map((item) => {
