@@ -56,6 +56,8 @@ export function LanguageToggle() {
 
 export function PublicHeader() {
   const { path, navigate, firebaseUser, role, settings, theme, toggleTheme } = usePlatform();
+  const language = useAppLanguage();
+  const t = (value: string) => translateUiText(value, language);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const go = (to: string) => {
