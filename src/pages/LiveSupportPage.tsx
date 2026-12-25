@@ -158,7 +158,7 @@ export function LiveSupportPage() {
           size: uploaded.metadata.size, url: await getDownloadURL(uploaded.ref), kind: attachmentKind(pendingFile.type),
         };
       }
-      const senderRole = role === 'root' ? 'root' : role === 'admin' ? 'admin' : 'student';
+      const senderRole = isStaff ? (role === 'root' ? 'root' : 'admin') : 'student';
       await addDoc(collection(db, 'support_conversations', conversationId, 'messages'), {
         senderId: firebaseUser.uid,
         senderRole,
@@ -216,6 +216,7 @@ export function LiveSupportPage() {
     </div>
   );
 
+  if (role === 'admin' && !isStaff) return <div className="grid min-h-screen place-items-center bg-slate-50 p-6 text-slate-900 dark:bg-slate-950 dark:text-slate-100"><div className="max-w-md rounded-2xl border border-slate-200 bg-white p-6 text-center dark:border-slate-800 dark:bg-slate-900"><Headphones className="mx-auto mb-3 text-slate-400" size={32}/><h1 className="text-lg font-bold">Support inbox access required</h1><p className="mt-2 text-sm text-slate-500">Ask a Root user to grant the Manage Live Support permission.</p><button onClick={() => navigate('/admin')} className="mt-4 text-sm font-semibold text-blue-600">Back to Admin Console</button></div></div>;
   if (isStaff) return <div className="min-h-screen bg-slate-50 p-4 text-slate-900 dark:bg-slate-950 dark:text-slate-100 sm:p-6"><div className="mx-auto max-w-7xl"><div className="mb-5 flex items-center justify-between"><div><p className="text-xs font-bold uppercase tracking-widest text-blue-600">পরীক্ষা ঘর</p><h1 className="text-2xl font-black">Live Support</h1><p className="text-sm text-slate-500">Reply to student questions in real time.</p></div><button onClick={() => navigate(role === 'root' ? '/root' : '/admin')} className="text-sm text-blue-600">Back to console</button></div>{chat}</div></div>;
   return <StudentShell title="Live Support" breadcrumb="Help & Support"><div className="mx-auto max-w-6xl space-y-4"><div><p className="text-sm text-slate-500">Chat with the Porikkha Ghor support team.</p></div>{chat}</div></StudentShell>;
 }
