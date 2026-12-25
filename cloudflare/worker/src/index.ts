@@ -1,5 +1,16 @@
+interface R2ObjectBody {
+  body: ReadableStream;
+  httpEtag: string;
+  writeHttpMetadata(headers: Headers): void;
+}
+
+interface R2BucketBinding {
+  put(key: string, value: ArrayBuffer, options: { httpMetadata?: { contentType?: string; contentDisposition?: string }; customMetadata?: Record<string, string> }): Promise<{ size: number }>;
+  get(key: string): Promise<R2ObjectBody | null>;
+}
+
 export interface Env {
-  SUPPORT_FILES: R2Bucket;
+  SUPPORT_FILES: R2BucketBinding;
   FIREBASE_PROJECT_ID: string;
   FIRESTORE_DATABASE_ID: string;
   ALLOWED_ORIGINS: string;
