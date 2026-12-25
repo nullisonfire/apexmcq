@@ -89,12 +89,12 @@ export function HistoryPage() {
               <table className="w-full text-sm text-left">
                 <thead className="border-b border-[var(--border-hairline)] text-xs text-slate-500 dark:text-slate-400 bg-slate-50/60 dark:bg-slate-950/40">
                   <tr>
-                    <th className="py-3 px-4 font-semibold"><L>Examination</L>/th>
-                    <th className="py-3 px-4 font-semibold"><L>Class / Subject</L>/th>
-                    <th className="py-3 px-4 font-semibold"><L>Mode</L>/th>
-                    <th className="py-3 px-4 font-semibold text-right"><L>Score</L>/th>
-                    <th className="py-3 px-4 font-semibold text-right"><L>Accuracy</L>/th>
-                    <th className="py-3 px-4 font-semibold text-right"><L>Date</L>/th>
+                    <th className="py-3 px-4 font-semibold"><L>Examination</L></th>
+                    <th className="py-3 px-4 font-semibold"><L>Class / Subject</L></th>
+                    <th className="py-3 px-4 font-semibold"><L>Mode</L></th>
+                    <th className="py-3 px-4 font-semibold text-right"><L>Score</L></th>
+                    <th className="py-3 px-4 font-semibold text-right"><L>Accuracy</L></th>
+                    <th className="py-3 px-4 font-semibold text-right"><L>Date</L></th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--border-hairline)]">
@@ -207,7 +207,7 @@ export function WrongQuestionsPage() {
             onChange={(e) => setSubjectFilter(e.target.value)}
             className="min-h-[40px] px-3 py-2 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-700 bg-[var(--bg-surface)]"
           >
-            <option value="all"><L>All Subjects</L>/option>
+            <option value="all"><L>All Subjects</L></option>
             {subjects.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name}
@@ -358,7 +358,7 @@ export function FavouritesPage() {
             onChange={(e) => setClassFilter(e.target.value)}
             className="min-h-[42px] px-3 py-2 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-700 bg-[var(--bg-surface)]"
           >
-            <option value="all"><L>All Classes</L>/option>
+            <option value="all"><L>All Classes</L></option>
             {classes.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
@@ -371,10 +371,10 @@ export function FavouritesPage() {
             onChange={(e) => setDiffFilter(e.target.value)}
             className="min-h-[42px] px-3 py-2 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-700 bg-[var(--bg-surface)]"
           >
-            <option value="all"><L>All Difficulties</L>/option>
-            <option value="Easy"><L>Easy</L>/option>
-            <option value="Medium"><L>Medium</L>/option>
-            <option value="Hard"><L>Hard</L>/option>
+            <option value="all"><L>All Difficulties</L></option>
+            <option value="Easy"><L>Easy</L></option>
+            <option value="Medium"><L>Medium</L></option>
+            <option value="Hard"><L>Hard</L></option>
           </select>
         </div>
 
@@ -407,7 +407,7 @@ export function FavouritesPage() {
                       className="inline-flex items-center gap-1 text-rose-600 dark:text-rose-400 hover:underline font-medium cursor-pointer"
                     >
                       <HeartOff className="w-3.5 h-3.5" />
-                      <span><L>Remove</L>/span>
+                      <span><L>Remove</L></span>
                     </button>
                   </div>
                   <p className="text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-100 leading-relaxed">
@@ -426,7 +426,7 @@ export function FavouritesPage() {
                     />
                     <Button size="sm" onClick={() => saveNote(fav.id, noteVal)}>
                       <Save className="w-3.5 h-3.5" />
-                      <span><L>Save Note</L>/span>
+                      <span><L>Save Note</L></span>
                     </Button>
                   </div>
                 </div>
@@ -513,13 +513,13 @@ export function AnalyticsPage() {
           </div>
           <div className="grid grid-cols-2 gap-4 sm:text-right border-t sm:border-t-0 pt-4 sm:pt-0 border-[var(--border-hairline)]">
             <div>
-              <p className="text-xs text-slate-500 dark:text-slate-400"><L>Study Streak</L>/p>
+              <p className="text-xs text-slate-500 dark:text-slate-400"><L>Study Streak</L></p>
               <p className="text-xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100 mt-0.5">
                 {profile?.studyStreak ?? 1} Days
               </p>
             </div>
             <div>
-              <p className="text-xs text-slate-500 dark:text-slate-400"><L>Total Attempts</L>/p>
+              <p className="text-xs text-slate-500 dark:text-slate-400"><L>Total Attempts</L></p>
               <p className="text-xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100 mt-0.5">
                 {attempts.length}
               </p>
@@ -560,7 +560,7 @@ export function AnalyticsPage() {
                 Strongest Chapters
               </h2>
               {strongest.length === 0 ? (
-                <p className="text-xs text-slate-500"><L>Complete chapters to identify strengths.</L>/p>
+                <p className="text-xs text-slate-500"><L>Complete chapters to identify strengths.</L></p>
               ) : (
                 <SubjectBarChart items={strongest} />
               )}
@@ -570,7 +570,7 @@ export function AnalyticsPage() {
                 Focus Chapters (Weakest Topics)
               </h2>
               {weakest.length === 0 ? (
-                <p className="text-xs text-slate-500"><L>No weak areas detected yet.</L>/p>
+                <p className="text-xs text-slate-500"><L>No weak areas detected yet.</L></p>
               ) : (
                 <SubjectBarChart items={weakest} />
               )}
@@ -605,7 +605,7 @@ export function NotificationsPage() {
         notifications.some((n) => !n.read) ? (
           <Button size="sm" variant="secondary" onClick={markAllRead}>
             <CheckCheck className="w-3.5 h-3.5" />
-            <span><L>Mark All Read</L>/span>
+            <span><L>Mark All Read</L></span>
           </Button>
         ) : null
       }
@@ -744,14 +744,14 @@ export function ProfilePage() {
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2 font-bold font-display text-slate-900 dark:text-slate-100">
               <Shield className="w-4 h-4 text-sky-700 dark:text-sky-400" />
-              <span><L>Account Security & Policy Record</L>/span>
+              <span><L>Account Security & Policy Record</L></span>
             </div>
             <button
               type="button"
               onClick={() => navigate('/security')}
               className="inline-flex items-center gap-1 text-xs font-semibold text-sky-700 dark:text-sky-400 hover:underline cursor-pointer"
             >
-              <span><L>Manage Sessions</L>/span>
+              <span><L>Manage Sessions</L></span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
