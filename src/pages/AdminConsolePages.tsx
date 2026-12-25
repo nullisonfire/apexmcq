@@ -129,9 +129,9 @@ const ADMIN_NAV: AdminNavItem[] = [
   { label: 'Hijack Reports', to: '/admin/security/session-hijack-reports', group: 'Operations', icon: ShieldAlert, anyOf: ['manage_security'] },
 ];
 
-export function AdminConsoleRouter({
+export function AdminConsoleRouter({ subPath }: { subPath: string }) {
   const language = useAppLanguage();
-  const t = (value: string) => translateUiText(value, language); subPath }: { subPath: string }) {
+  const t = (value: string) => translateUiText(value, language);
   const {
     path,
     navigate,
