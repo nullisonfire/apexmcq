@@ -43,7 +43,7 @@ import {
   SubjectBarChart,
 } from '../components/CommonUI';
 import { Button, SlideDrawer } from '../components/DesignSystem';
-import { LanguageToggle } from '../components/AppShells';
+import { LanguageToggle, PorikkhaBrand } from '../components/AppShells';
 import {
   BackupsRestorePanel,
   CacheControlPanel,
@@ -400,16 +400,14 @@ export function RootConsoleRouter({ subPath }: { subPath: string }) {
           collapsed ? 'w-[72px]' : 'w-64'
         }`}
       >
-        <div className="h-15 px-3.5 flex items-center justify-between border-b border-slate-800">
+        <div className="h-[72px] px-3.5 flex items-center justify-between border-b border-slate-800 bg-gradient-to-r from-teal-500/10 to-blue-500/5">
           {!collapsed && (
             <button
               type="button"
               onClick={() => navigate('/root')}
               className="text-left pl-1 min-w-0 cursor-pointer"
             >
-              <p className="font-display font-bold text-sm text-amber-400 leading-tight truncate">
-                Root Governance
-              </p>
+              <span className="inline-flex items-center gap-2"><PorikkhaBrand compact /><span className="font-display font-bold text-sm text-amber-300 leading-tight truncate">Root Governance</span></span>
               <p className="text-[11px] font-mono text-slate-400 truncate max-w-[165px]">
                 {firebaseUser.email}
               </p>

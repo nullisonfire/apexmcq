@@ -41,7 +41,7 @@ import {
 } from 'lucide-react';
 import { EmptyState, MathText, SkeletonRows } from '../components/CommonUI';
 import { Button, SlideDrawer } from '../components/DesignSystem';
-import { LanguageToggle } from '../components/AppShells';
+import { LanguageToggle, PorikkhaBrand } from '../components/AppShells';
 import {
   BackupsRestorePanel,
   CacheControlPanel,
@@ -348,7 +348,7 @@ export function AdminConsoleRouter({ subPath }: { subPath: string }) {
           collapsed ? 'w-[72px]' : 'w-64'
         }`}
       >
-        <div className="h-15 px-3.5 flex items-center justify-between border-b border-slate-800">
+        <div className="h-[72px] px-3.5 flex items-center justify-between border-b border-slate-800 bg-gradient-to-r from-blue-500/10 to-teal-400/5">
           {!collapsed && (
             <button
               type="button"
@@ -356,7 +356,7 @@ export function AdminConsoleRouter({ subPath }: { subPath: string }) {
               className="flex items-center gap-2 font-display font-bold text-sm tracking-tight text-white pl-1 cursor-pointer"
             >
               <Shield className="w-4 h-4 text-indigo-400 shrink-0" />
-              <span>Admin Console</span>
+              <span className="inline-flex items-center gap-2"><PorikkhaBrand compact /><span>Admin Console</span></span>
             </button>
           )}
           <button

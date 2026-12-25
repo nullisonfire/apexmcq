@@ -242,9 +242,7 @@ export function PublicFooter() {
     <footer className="border-t border-[var(--border-hairline)] bg-[var(--bg-surface)] mt-16 sm:mt-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
         <div>
-          <p className="text-base font-bold font-display text-slate-900 dark:text-slate-100">
-            {settings.platformName}
-          </p>
+          <PorikkhaBrand />
           <p className="text-sm text-slate-600 dark:text-slate-400 mt-1 max-w-md leading-relaxed">
             Structured MCQ preparation for Classes 1–12, SSC, HSC, and open Free Exams.
           </p>
@@ -389,7 +387,7 @@ export function StudentShell({
               onClick={() => handleNav('/')}
               className="text-base font-extrabold font-display tracking-tight text-slate-900 dark:text-slate-100 truncate pl-1 cursor-pointer"
             >
-              <PorikkhaBrand compact />
+              <PorikkhaBrand />
             </button>
           )}
           <button
