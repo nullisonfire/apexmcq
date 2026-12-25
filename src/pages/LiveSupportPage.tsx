@@ -97,7 +97,7 @@ export function LiveSupportPage() {
 
   const chooseFile = (file?: File) => {
     if (!file) return;
-    if (!ALLOWED_TYPES.test(file.type)) { setError('This file type is not supported.'); return; }
+    if (!ALLOWED_TYPES.test(file.type.split(';')[0])) { setError('This file type is not supported.'); return; }
     if (file.size <= 0 || file.size > MAX_ATTACHMENT_BYTES) { setError('Files must be smaller than 30 MB.'); return; }
     setError('');
     setPendingFile(file);
@@ -112,7 +112,7 @@ export function LiveSupportPage() {
       chunksRef.current = [];
       recorder.ondataavailable = (event) => { if (event.data.size) chunksRef.current.push(event.data); };
       recorder.onstop = () => {
-        const blob = new Blob(chunksRef.current, { type: recorder.mimeType || 'audio/webm' });
+        const blob = new Blob(chunksRef.current, { type: 'audio/webm' });
         const voice = new File([blob], `voice-message-${Date.now()}.webm`, { type: blob.type || 'audio/webm' });
         chooseFile(voice);
         stream.getTracks().forEach((track) => track.stop());
