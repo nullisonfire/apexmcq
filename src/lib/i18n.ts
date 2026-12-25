@@ -614,7 +614,13 @@ const EXTRA_BN: Record<string, string> = {
   "Support Admin": "সাপোর্ট অ্যাডমিন",
   "User support, access moderation, announcements, and email tools.": "ব্যবহারকারী সহায়তা, অ্যাক্সেস মডারেশন, ঘোষণা ও ইমেইল টুল।",
   "Clear All": "সব মুছে দিন",
-  "Removes all delegated admin permissions.": "অর্পিত সব অ্যাডমিন অনুমতি সরিয়ে দেয়।"
+  "Removes all delegated admin permissions.": "অর্পিত সব অ্যাডমিন অনুমতি সরিয়ে দেয়।",
+  "Firebase credentials are missing. Configure `firebase-applet-config.json` and enable Google Sign-In before authenticating.": "Firebase-এর তথ্য পাওয়া যায়নি। সাইন ইন করার আগে `firebase-applet-config.json` কনফিগার করুন এবং Google Sign-In চালু করুন।",
+  "Explanation": "ব্যাখ্যা",
+  "Block": "ব্লক করুন",
+  "24 hours": "২৪ ঘণ্টা",
+  "7 days": "৭ দিন",
+  "PRACTICE": "অনুশীলন"
 };
 
 export function translateUiText(value: string, language: AppLanguage = getAppLanguage()): string {
