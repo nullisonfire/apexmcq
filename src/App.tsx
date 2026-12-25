@@ -79,6 +79,9 @@ const RootConsoleRouter = lazy(() =>
 const StudentSecurityPage = lazy(() =>
   import('./pages/SecurityPages').then((m) => ({ default: m.StudentSecurityPage }))
 );
+const LiveSupportPage = lazy(() =>
+  import('./pages/LiveSupportPage').then((m) => ({ default: m.LiveSupportPage }))
+);
 const SessionCompromisedInterstitial = lazy(() =>
   import('./pages/SecurityPages').then((m) => ({ default: m.SessionCompromisedInterstitial }))
 );
@@ -191,6 +194,12 @@ function AppRouter() {
   // 3. Explicit Maintenance preview route
   if (cleanPath === '/maintenance') {
     return <MaintenancePage />;
+  }
+
+  // Live Support is shared by students and explicitly permitted support staff.
+  if (cleanPath === '/support' || cleanPath === '/support/inbox') {
+    if (!authLoading && !firebaseUser) return <LoginPage />;
+    return <Suspense fallback={<PageSkeleton variant="student" />}><LiveSupportPage /></Suspense>;
   }
 
   // 4. Root Console (/root and /root/*)
