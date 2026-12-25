@@ -3,9 +3,8 @@ import { useEffect, useState } from 'react';
 export type AppLanguage = 'bn' | 'en';
 
 export function getAppLanguage(): AppLanguage {
-  if (typeof document !== 'undefined' && document.documentElement.lang === 'en') return 'en';
   try { return window.localStorage.getItem('porikkha-language') === 'en' ? 'en' : 'bn'; }
-  catch { return 'bn'; }
+  catch { return typeof document !== 'undefined' && document.documentElement.lang === 'en' ? 'en' : 'bn'; }
 }
 
 export function useAppLanguage(): AppLanguage {
