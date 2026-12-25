@@ -13,6 +13,7 @@ import {
   Database,
   FileText,
   GraduationCap,
+  Headphones,
   KeyRound,
   LayoutDashboard,
   Lock,
@@ -87,6 +88,7 @@ const ROOT_NAV: RootNavItem[] = [
   // Governance
   { label: 'Executive Dashboard', to: '/root', sub: '', group: 'Governance', icon: LayoutDashboard },
   { label: 'Security Center', to: '/root/security', sub: 'security', group: 'Governance', icon: ShieldAlert },
+  { label: 'Live Support Inbox', to: '/support/inbox', sub: 'support-inbox', group: 'Governance', icon: Headphones },
   { label: 'Admin Management', to: '/root/admins', sub: 'admins', group: 'Governance', icon: UserCog },
   { label: 'Permission Matrix', to: '/root/permissions', sub: 'permissions', group: 'Governance', icon: KeyRound },
   { label: 'Platform Settings', to: '/root/settings', sub: 'settings', group: 'Governance', icon: Settings },
