@@ -19,6 +19,7 @@ import {
   FolderTree,
   GraduationCap,
   History,
+  Headphones,
   LayoutDashboard,
   Mail,
   Megaphone,
@@ -127,6 +128,7 @@ const ADMIN_NAV: AdminNavItem[] = [
   { label: 'Backups & Restore', to: '/admin/backups', group: 'Operations', icon: Archive, anyOf: ['manage_backups', 'restore_backups'] },
   { label: 'Terms & Privacy', to: '/admin/policies', group: 'Operations', icon: FileText, anyOf: ['edit_policies'] },
   { label: 'Hijack Reports', to: '/admin/security/session-hijack-reports', group: 'Operations', icon: ShieldAlert, anyOf: ['manage_security'] },
+  { label: 'Live Support Inbox', to: '/support/inbox', group: 'Operations', icon: Headphones, anyOf: ['manage_support'] },
 ];
 
 export function AdminConsoleRouter({ subPath }: { subPath: string }) {
