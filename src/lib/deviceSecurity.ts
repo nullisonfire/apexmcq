@@ -22,6 +22,7 @@ interface StoredDeviceIdentity {
 }
 
 let cachedIdentity: StoredDeviceIdentity | null = null;
+let identityInitialization: Promise<StoredDeviceIdentity | null> | null = null;
 let inMemorySessionId: string | null = null;
 let activeCompromiseListener:
   | ((payload: CompromisedSessionAlert) => void)
@@ -148,39 +149,17 @@ async function persistIdentity(identity: StoredDeviceIdentity): Promise<void> {
 /**
  * Loads or generates a persistent non-exportable WebCrypto ECDSA P-256 device identity.
  */
-export async function getOrCreateDeviceIdentity(): Promise<{
-  deviceId: string;
-  publicKeyJwk: JsonWebKey;
-  privateKey: CryptoKey;
-} | null> {
-  if (cachedIdentity) {
-    return {
-      deviceId: cachedIdentity.deviceId,
-      publicKeyJwk: cachedIdentity.publicKeyJwk,
-      privateKey: cachedIdentity.privateKey,
-    };
-  }
-
-  if (typeof crypto === 'undefined' || !crypto.subtle) {
-    return null;
-  }
+async function initializeDeviceIdentity(): Promise<StoredDeviceIdentity | null> {
+  if (typeof crypto === 'undefined' || !crypto.subtle) return null;
 
   const existing = await readStoredIdentity();
-  if (existing) {
-    cachedIdentity = existing;
-    return {
-      deviceId: existing.deviceId,
-      publicKeyJwk: existing.publicKeyJwk,
-      privateKey: existing.privateKey,
-    };
-  }
+  if (existing) return existing;
 
   const keyPair = await crypto.subtle.generateKey(
     { name: 'ECDSA', namedCurve: 'P-256' },
-    false, // Non-exportable private key
+    false,
     ['sign', 'verify']
   );
-
   const publicKeyJwk = await crypto.subtle.exportKey('jwk', keyPair.publicKey);
   const created: StoredDeviceIdentity = {
     id: RECORD_KEY,
@@ -190,14 +169,38 @@ export async function getOrCreateDeviceIdentity(): Promise<{
     publicKeyJwk,
     createdAt: new Date().toISOString(),
   };
-
-  cachedIdentity = created;
   await persistIdentity(created);
+  return created;
+}
 
+/**
+ * Uses one shared initialization promise so simultaneous API requests cannot
+ * generate competing device identities during first-time IndexedDB setup.
+ */
+export async function getOrCreateDeviceIdentity(): Promise<{
+  deviceId: string;
+  publicKeyJwk: JsonWebKey;
+  privateKey: CryptoKey;
+} | null> {
+  if (!cachedIdentity) {
+    if (!identityInitialization) {
+      identityInitialization = initializeDeviceIdentity()
+        .then((identity) => {
+          cachedIdentity = identity;
+          return identity;
+        })
+        .finally(() => {
+          identityInitialization = null;
+        });
+    }
+    await identityInitialization;
+  }
+
+  if (!cachedIdentity) return null;
   return {
-    deviceId: created.deviceId,
-    publicKeyJwk: created.publicKeyJwk,
-    privateKey: created.privateKey,
+    deviceId: cachedIdentity.deviceId,
+    publicKeyJwk: cachedIdentity.publicKeyJwk,
+    privateKey: cachedIdentity.privateKey,
   };
 }
 
