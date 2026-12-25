@@ -121,26 +121,26 @@ export function SessionCompromisedInterstitial() {
           <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4 space-y-2 text-xs">
             <div className="grid sm:grid-cols-2 gap-2">
               <div>
-                <span className="text-slate-500"><L>Detected At:</L> /span>
+                <span className="text-slate-500"><L>Detected At:</L></span>
                 <span className="font-mono font-semibold text-slate-900 dark:text-slate-100">
                   {new Date(incident.detectedAt).toLocaleString()}
                 </span>
               </div>
               <div>
-                <span className="text-slate-500"><L>Suspicious IP:</L> /span>
+                <span className="text-slate-500"><L>Suspicious IP:</L></span>
                 <span className="font-mono font-semibold text-rose-700 dark:text-rose-400">
                   {incident.suspiciousIp}
                 </span>
               </div>
             </div>
             <div>
-              <span className="text-slate-500"><L>Observed Device / Client:</L> /span>
+              <span className="text-slate-500"><L>Observed Device / Client:</L></span>
               <span className="font-mono text-slate-800 dark:text-slate-200">
                 {incident.suspiciousDeviceInfo}
               </span>
             </div>
             <div>
-              <span className="text-slate-500"><L>Detection Reason:</L> /span>
+              <span className="text-slate-500"><L>Detection Reason:</L></span>
               <span className="text-slate-800 dark:text-slate-200">{incident.reason}</span>
             </div>
             <div className="pt-1 text-[11px] font-mono text-emerald-700 dark:text-emerald-400">
