@@ -111,7 +111,7 @@ export function PublicHeader() {
                       : 'hover:text-sky-700 dark:hover:text-sky-400'
                   }`}
                 >
-                  {link.label}
+                  {t(link.label)}
                 </a>
               );
             })}
@@ -412,7 +412,7 @@ export function StudentShell({
           {groups.map((grp) => {
             const items = navItems.filter((item) => item.group === grp);
             return (
-              <div key={grp} className="space-y-0.5">
+              <div key={t(grp)} className="space-y-0.5">
                 {!collapsed && (
                   <p className="px-3 pb-1 text-[11px] font-medium text-slate-400 dark:text-slate-500">
                     {grp}
@@ -704,7 +704,7 @@ export function StudentShell({
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0" />
-                <span className="truncate max-w-full px-0.5">{tab.label}</span>
+                <span className="truncate max-w-full px-0.5">{t(tab.label)}</span>
               </button>
             );
           })}
