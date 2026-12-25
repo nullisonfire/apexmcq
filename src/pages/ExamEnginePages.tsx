@@ -1,3 +1,4 @@
+import { LocalizedText as L } from '../components/LocalizedText';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
@@ -350,7 +351,7 @@ export function ExamSetupPage() {
                     : 'border-[var(--border-hairline)] hover:border-slate-300 dark:hover:border-slate-700'
                 }`}
               >
-                <p className="text-xs font-bold text-slate-900 dark:text-slate-100">Practice Mode</p>
+                <p className="text-xs font-bold text-slate-900 dark:text-slate-100"><L>Practice Mode</L>/p>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
                   Instant answers & explanations
                 </p>
@@ -365,7 +366,7 @@ export function ExamSetupPage() {
                     : 'border-[var(--border-hairline)] hover:border-slate-300 dark:hover:border-slate-700'
                 }`}
               >
-                <p className="text-xs font-bold text-slate-900 dark:text-slate-100">Exam Mode</p>
+                <p className="text-xs font-bold text-slate-900 dark:text-slate-100"><L>Exam Mode</L>/p>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
                   Answers shielded until submit
                 </p>
@@ -436,10 +437,10 @@ export function ExamSetupPage() {
                 onChange={(e) => setDifficulty(e.target.value as 'All' | QuestionDifficulty)}
                 className="w-full min-h-[44px] px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
               >
-                <option value="All">All Levels</option>
-                <option value="Easy">Easy</option>
-                <option value="Medium">Medium</option>
-                <option value="Hard">Hard</option>
+                <option value="All"><L>All Levels</L>/option>
+                <option value="Easy"><L>Easy</L>/option>
+                <option value="Medium"><L>Medium</L>/option>
+                <option value="Hard"><L>Hard</L>/option>
               </select>
             </div>
           </div>
@@ -447,27 +448,27 @@ export function ExamSetupPage() {
           <div className="grid grid-cols-2 gap-2.5 text-xs text-slate-700 dark:text-slate-300 content-center">
             <label className="flex items-center gap-2 min-h-[32px] cursor-pointer">
               <input type="checkbox" checked={randomizeQuestions} onChange={(e) => setRandomizeQuestions(e.target.checked)} className="w-4 h-4 rounded" />
-              <span>Randomize Qs</span>
+              <span><L>Randomize Qs</L>/span>
             </label>
             <label className="flex items-center gap-2 min-h-[32px] cursor-pointer">
               <input type="checkbox" checked={randomizeOptions} onChange={(e) => setRandomizeOptions(e.target.checked)} className="w-4 h-4 rounded" />
-              <span>Shuffle Options</span>
+              <span><L>Shuffle Options</L>/span>
             </label>
             <label className="flex items-center gap-2 min-h-[32px] cursor-pointer">
               <input type="checkbox" checked={onlyWrongQuestions} onChange={(e) => setOnlyWrongQuestions(e.target.checked)} className="w-4 h-4 rounded" />
-              <span>Wrong Only</span>
+              <span><L>Wrong Only</L>/span>
             </label>
             <label className="flex items-center gap-2 min-h-[32px] cursor-pointer">
               <input type="checkbox" checked={onlyUnanswered} onChange={(e) => setOnlyUnanswered(e.target.checked)} className="w-4 h-4 rounded" />
-              <span>Unanswered Only</span>
+              <span><L>Unanswered Only</L>/span>
             </label>
             <label className="flex items-center gap-2 min-h-[32px] cursor-pointer">
               <input type="checkbox" checked={excludeMastered} onChange={(e) => setExcludeMastered(e.target.checked)} className="w-4 h-4 rounded" />
-              <span>Exclude Mastered</span>
+              <span><L>Exclude Mastered</L>/span>
             </label>
             <label className="flex items-center gap-2 min-h-[32px] cursor-pointer">
               <input type="checkbox" checked={includeAnswered} onChange={(e) => setIncludeAnswered(e.target.checked)} className="w-4 h-4 rounded" />
-              <span>Include Answered</span>
+              <span><L>Include Answered</L>/span>
             </label>
           </div>
         </div>
@@ -476,7 +477,7 @@ export function ExamSetupPage() {
       {/* Live Session Summary Card */}
       <aside className="lg:col-span-4 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-2xl p-5 sm:p-6 space-y-5 lg:sticky lg:top-20">
         <div>
-          <p className="text-xs font-semibold text-sky-700 dark:text-sky-400">Ready to Launch</p>
+          <p className="text-xs font-semibold text-sky-700 dark:text-sky-400"><L>Ready to Launch</L>/p>
           <h2 className="text-lg font-bold font-display text-slate-900 dark:text-slate-100 mt-0.5">
             Session Summary
           </h2>
@@ -484,25 +485,25 @@ export function ExamSetupPage() {
 
         <div className="space-y-2.5 text-sm border-y border-[var(--border-hairline)] py-4">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-slate-500 dark:text-slate-400">Eligible Bank</span>
+            <span className="text-slate-500 dark:text-slate-400"><L>Eligible Bank</L>/span>
             <span className="font-mono tabular-nums font-bold text-slate-900 dark:text-slate-100">
               {eligibleCount} Qs
             </span>
           </div>
           <div className="flex items-center justify-between gap-2">
-            <span className="text-slate-500 dark:text-slate-400">Questions to Load</span>
+            <span className="text-slate-500 dark:text-slate-400"><L>Questions to Load</L>/span>
             <span className="font-mono tabular-nums font-bold text-sky-700 dark:text-sky-400">
               {plannedQuestions} Qs
             </span>
           </div>
           <div className="flex items-center justify-between gap-2">
-            <span className="text-slate-500 dark:text-slate-400">Timer</span>
+            <span className="text-slate-500 dark:text-slate-400"><L>Timer</L>/span>
             <span className="font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-100">
               {durationMinutes} min
             </span>
           </div>
           <div className="flex items-center justify-between gap-2">
-            <span className="text-slate-500 dark:text-slate-400">Mode</span>
+            <span className="text-slate-500 dark:text-slate-400"><L>Mode</L>/span>
             <span className="font-semibold text-slate-900 dark:text-slate-100">
               {mode === 'exam' ? 'Exam (Shielded)' : 'Practice (Feedback)'}
             </span>
@@ -941,7 +942,7 @@ export function ExamRunnerPage({ examId }: { examId: string }) {
             <span>
               {mins}:{secs}
             </span>
-            {remainingSeconds < 60 && <span className="hidden sm:inline text-[11px] font-sans">Low</span>}
+            {remainingSeconds < 60 && <span className="hidden sm:inline text-[11px] font-sans"><L>Low</L>/span>}
           </div>
           <Button size="sm" loading={submitting} onClick={triggerSubmitConfirm}>
             <Send className="w-3.5 h-3.5" />
@@ -1095,7 +1096,7 @@ export function ExamRunnerPage({ examId }: { examId: string }) {
                 onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
               >
                 <ChevronLeft className="w-4 h-4" />
-                <span>Previous</span>
+                <span><L>Previous</L>/span>
               </Button>
               <Button
                 size="sm"
@@ -1118,7 +1119,7 @@ export function ExamRunnerPage({ examId }: { examId: string }) {
               disabled={currentIndex === total - 1}
               onClick={() => setCurrentIndex((i) => Math.min(total - 1, i + 1))}
             >
-              <span>Next Question</span>
+              <span><L>Next Question</L>/span>
               <ChevronRight className="w-4 h-4" />
             </Button>
           </div>
@@ -1174,7 +1175,7 @@ export function ExamRunnerPage({ examId }: { examId: string }) {
             className="min-h-[42px] px-3"
           >
             <ChevronLeft className="w-4 h-4" />
-            <span>Prev</span>
+            <span><L>Prev</L>/span>
           </Button>
 
           <button
@@ -1196,12 +1197,12 @@ export function ExamRunnerPage({ examId }: { examId: string }) {
               onClick={() => setCurrentIndex((i) => Math.min(total - 1, i + 1))}
               className="min-h-[42px] px-3"
             >
-              <span>Next</span>
+              <span><L>Next</L>/span>
               <ChevronRight className="w-4 h-4" />
             </Button>
           ) : (
             <Button size="sm" onClick={triggerSubmitConfirm} className="min-h-[42px] px-3">
-              <span>Finish</span>
+              <span><L>Finish</L>/span>
               <Send className="w-3.5 h-3.5" />
             </Button>
           )}
@@ -1225,7 +1226,7 @@ export function ExamRunnerPage({ examId }: { examId: string }) {
             }}
           >
             <Send className="w-4 h-4" />
-            <span>Submit & Grade Examination</span>
+            <span><L>Submit & Grade Examination</L>/span>
           </Button>
         </div>
       </BottomSheet>
@@ -1252,10 +1253,10 @@ export function ExamRunnerPage({ examId }: { examId: string }) {
               onChange={(e) => setReportReason(e.target.value)}
               className="w-full min-h-[44px] px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
             >
-              <option>Incorrect answer key</option>
-              <option>Typo or equation formatting</option>
-              <option>Explanation unclear</option>
-              <option>Duplicate question</option>
+              <option><L>Incorrect answer key</L>/option>
+              <option><L>Typo or equation formatting</L>/option>
+              <option><L>Explanation unclear</L>/option>
+              <option><L>Duplicate question</L>/option>
             </select>
           </div>
           <div>
@@ -1473,16 +1474,16 @@ export function ExamResultsPage({ attemptId }: { attemptId: string }) {
                         >
                           <span className="font-mono mr-2">{String.fromCharCode(65 + optIdx)}.</span>
                           <MathText text={opt} />
-                          {isCorrect && <span className="ml-2 font-semibold text-xs">(Correct)</span>}
+                          {isCorrect && <span className="ml-2 font-semibold text-xs"><L>(Correct)</L>/span>}
                           {isSelected && !isCorrect && (
-                            <span className="ml-2 font-semibold text-xs">(Your Answer)</span>
+                            <span className="ml-2 font-semibold text-xs"><L>(Your Answer)</L>/span>
                           )}
                         </div>
                       );
                     })}
                   </div>
                   <p className="mt-3.5 pt-3 border-t border-[var(--border-hairline)] text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                    <span className="font-semibold text-slate-900 dark:text-slate-100">Explanation: </span>
+                    <span className="font-semibold text-slate-900 dark:text-slate-100"><L>Explanation:</L> /span>
                     <MathText text={r.explanation} />
                   </p>
                 </div>
