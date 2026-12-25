@@ -1,16 +1,17 @@
 import React, { Suspense, lazy } from 'react';
 import { ShieldAlert, LogOut, Mail, ArrowLeft } from 'lucide-react';
 import { ErrorBoundary } from './components/CommonUI';
+import { LocalizedDomAttributes } from './components/LocalizedText';
 import { OfflineBanner, PageSkeleton, SkipToContent } from './components/DesignSystem';
 import { PlatformProvider, usePlatform } from './context/PlatformContext';
 import { PublicHeader, PublicFooter } from './components/AppShells';
 import {
-  LandingPage,
   LoginPage,
   PolicyPage,
   ContactPage,
   MaintenancePage,
 } from './pages/PublicPages';
+import { PorikkhaLandingPage } from './pages/PorikkhaLanding';
 
 // Route-level code splitting for fast initial LCP & mobile performance
 const StudentDashboardPage = lazy(() =>
@@ -77,6 +78,9 @@ const RootConsoleRouter = lazy(() =>
 
 const StudentSecurityPage = lazy(() =>
   import('./pages/SecurityPages').then((m) => ({ default: m.StudentSecurityPage }))
+);
+const LiveSupportPage = lazy(() =>
+  import('./pages/LiveSupportPage').then((m) => ({ default: m.LiveSupportPage }))
 );
 const SessionCompromisedInterstitial = lazy(() =>
   import('./pages/SecurityPages').then((m) => ({ default: m.SessionCompromisedInterstitial }))
@@ -192,6 +196,12 @@ function AppRouter() {
     return <MaintenancePage />;
   }
 
+  // Live Support is shared by students and explicitly permitted support staff.
+  if (cleanPath === '/support' || cleanPath === '/support/inbox') {
+    if (!authLoading && !firebaseUser) return <LoginPage />;
+    return <Suspense fallback={<PageSkeleton variant="student" />}><LiveSupportPage /></Suspense>;
+  }
+
   // 4. Root Console (/root and /root/*)
   if (cleanPath === '/root' || cleanPath.startsWith('/root/')) {
     const subPath = cleanPath === '/root' ? '' : cleanPath.slice('/root/'.length);
@@ -213,7 +223,7 @@ function AppRouter() {
   }
 
   // 6. Public routes (eagerly loaded for instant LCP)
-  if (cleanPath === '/' || cleanPath === '') return <LandingPage />;
+  if (cleanPath === '/' || cleanPath === '') return <PorikkhaLandingPage />;
   if (cleanPath === '/login') return <LoginPage />;
   if (cleanPath === '/terms') return <PolicyPage kind="terms" />;
   if (cleanPath === '/privacy') return <PolicyPage kind="privacy" />;
@@ -379,6 +389,7 @@ export default function App() {
   return (
     <ErrorBoundary>
       <PlatformProvider>
+        <LocalizedDomAttributes />
         <SkipToContent />
         <AppRouter />
         <CompromisedGate />

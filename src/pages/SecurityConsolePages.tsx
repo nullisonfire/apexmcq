@@ -1,3 +1,4 @@
+import { LocalizedText as L } from '../components/LocalizedText';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   AlertTriangle,
@@ -188,12 +189,12 @@ export function AdminHijackReportsSection() {
           onChange={(e) => setStatusFilter(e.target.value)}
           className="px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
         >
-          <option value="all">All Statuses</option>
-          <option value="pending">Pending</option>
-          <option value="investigating">Investigating</option>
-          <option value="confirmed">Confirmed</option>
-          <option value="blocked">Blocked</option>
-          <option value="dismissed">Dismissed</option>
+          <option value="all"><L>All Statuses</L></option>
+          <option value="pending"><L>Pending</L></option>
+          <option value="investigating"><L>Investigating</L></option>
+          <option value="confirmed"><L>Confirmed</L></option>
+          <option value="blocked"><L>Blocked</L></option>
+          <option value="dismissed"><L>Dismissed</L></option>
         </select>
         <input
           type="text"
@@ -215,7 +216,7 @@ export function AdminHijackReportsSection() {
           className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-          <span>Refresh</span>
+          <span><L>Refresh</L></span>
         </button>
       </div>
 
@@ -232,12 +233,12 @@ export function AdminHijackReportsSection() {
           <table className="w-full text-xs text-left">
             <thead className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
               <tr>
-                <th className="py-3 px-4 font-semibold">Report / Account</th>
-                <th className="py-3 px-4 font-semibold">Suspicious IP</th>
-                <th className="py-3 px-4 font-semibold">Device & Detection Reason</th>
-                <th className="py-3 px-4 font-semibold">Risk</th>
-                <th className="py-3 px-4 font-semibold">Status</th>
-                <th className="py-3 px-4 font-semibold text-right">Actions</th>
+                <th className="py-3 px-4 font-semibold"><L>Report / Account</L></th>
+                <th className="py-3 px-4 font-semibold"><L>Suspicious IP</L></th>
+                <th className="py-3 px-4 font-semibold"><L>Device & Detection Reason</L></th>
+                <th className="py-3 px-4 font-semibold"><L>Risk</L></th>
+                <th className="py-3 px-4 font-semibold"><L>Status</L></th>
+                <th className="py-3 px-4 font-semibold text-right"><L>Actions</L></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -276,7 +277,7 @@ export function AdminHijackReportsSection() {
                       className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold"
                     >
                       <Eye className="w-3.5 h-3.5" />
-                      <span>Inspect Forensics</span>
+                      <span><L>Inspect Forensics</L></span>
                     </button>
                   </td>
                 </tr>
@@ -366,7 +367,7 @@ export function AdminHijackReportsSection() {
             >
               <div className="flex items-center gap-2 text-rose-700 dark:text-rose-400">
                 <Ban className="w-4 h-4" />
-                <h3 className="text-sm font-bold font-display">Block / Restrict Attacker Source</h3>
+                <h3 className="text-sm font-bold font-display"><L>Block / Restrict Attacker Source</L></h3>
               </div>
               <p className="text-xs text-slate-500">
                 Exact IP blocking, cryptographic device blocking, and session revocation are supported. Global User-Agent-only banning is strictly disabled to prevent collateral lockouts of legitimate students.
@@ -387,7 +388,7 @@ export function AdminHijackReportsSection() {
                     checked={blockDevice}
                     onChange={(e) => setBlockDevice(e.target.checked)}
                   />
-                  <span>Block device key/fingerprint</span>
+                  <span><L>Block device key/fingerprint</L></span>
                 </label>
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
@@ -395,7 +396,7 @@ export function AdminHijackReportsSection() {
                     checked={revokeAllUserSessions}
                     onChange={(e) => setRevokeAllUserSessions(e.target.checked)}
                   />
-                  <span>Revoke all active sessions for affected account</span>
+                  <span><L>Revoke all active sessions for affected account</L></span>
                 </label>
                 <div className="flex items-center gap-2">
                   <label htmlFor="block-duration" className="text-slate-500 shrink-0">
@@ -407,11 +408,11 @@ export function AdminHijackReportsSection() {
                     onChange={(e) => setDurationMinutes(Number(e.target.value))}
                     className="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono"
                   >
-                    <option value={15}>15 Minutes (Temporary)</option>
-                    <option value={60}>60 Minutes (Temporary)</option>
-                    <option value={1440}>24 Hours</option>
-                    <option value={10080}>7 Days</option>
-                    <option value={-1}>Permanent (Explicit)</option>
+                    <option value={15}><L>15 Minutes (Temporary)</L></option>
+                    <option value={60}><L>60 Minutes (Temporary)</L></option>
+                    <option value={1440}><L>24 Hours</L></option>
+                    <option value={10080}><L>7 Days</L></option>
+                    <option value={-1}><L>Permanent (Explicit)</L></option>
                   </select>
                 </div>
               </div>
@@ -461,7 +462,7 @@ export function AdminHijackReportsSection() {
                       checked={cidrConfirmed}
                       onChange={(e) => setCidrConfirmed(e.target.checked)}
                     />
-                    <span>I understand the shared-network risk and confirm this CIDR restriction.</span>
+                    <span><L>I understand the shared-network risk and confirm this CIDR restriction.</L></span>
                   </label>
                 </div>
               )}
@@ -717,7 +718,7 @@ export function RootSecurityCenterSection() {
           className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-          <span>Sync Telemetry</span>
+          <span><L>Sync Telemetry</L></span>
         </button>
       </div>
 
@@ -725,9 +726,9 @@ export function RootSecurityCenterSection() {
       {tab === 'overview' && data && (
         <div className="grid lg:grid-cols-2 gap-6">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3">
-            <h2 className="text-sm font-bold font-display">Top Rate-Limited & Active Endpoints</h2>
+            <h2 className="text-sm font-bold font-display"><L>Top Rate-Limited & Active Endpoints</L></h2>
             {data.topAbusedEndpoints.length === 0 ? (
-              <p className="text-xs text-slate-500">No endpoint traffic telemetry recorded yet.</p>
+              <p className="text-xs text-slate-500"><L>No endpoint traffic telemetry recorded yet.</L></p>
             ) : (
               <div className="divide-y divide-slate-200 dark:divide-slate-800 text-xs">
                 {data.topAbusedEndpoints.map((ep) => (
@@ -751,21 +752,21 @@ export function RootSecurityCenterSection() {
             </h2>
             <div className="space-y-2 text-xs">
               <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
-                <span>Distributed Redis Sync</span>
+                <span><L>Distributed Redis Sync</L></span>
                 <span className="font-mono font-semibold">
                   {data.overview.distributedRedisConnected ? 'Upstash/Redis Connected' : 'Atomic File Store (Local)'}
                 </span>
               </div>
               <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
-                <span>Failed Authorizations Logged</span>
+                <span><L>Failed Authorizations Logged</L></span>
                 <span className="font-mono font-semibold">{data.overview.failedAuthorizations}</span>
               </div>
               <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
-                <span>Suspicious / Locked Accounts</span>
+                <span><L>Suspicious / Locked Accounts</L></span>
                 <span className="font-mono font-semibold">{data.overview.suspiciousAccountCount}</span>
               </div>
               <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
-                <span>Open High-Risk Incidents</span>
+                <span><L>Open High-Risk Incidents</L></span>
                 <span className="font-mono font-semibold">{data.overview.openIncidentCount}</span>
               </div>
             </div>
@@ -781,7 +782,7 @@ export function RootSecurityCenterSection() {
             className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4"
           >
             <div>
-              <h2 className="text-sm font-bold font-display">Add IP or CIDR Restriction / Allowlist Rule</h2>
+              <h2 className="text-sm font-bold font-display"><L>Add IP or CIDR Restriction / Allowlist Rule</L></h2>
               <p className="text-xs text-slate-500 mt-0.5">
                 Allowlist rules always take precedence over Blocklist rules (safeguarding trusted office/admin IPs). Use CIDR ranges cautiously to avoid blocking shared mobile/campus networks.
               </p>
@@ -792,8 +793,8 @@ export function RootSecurityCenterSection() {
                 onChange={(e) => setIpKind(e.target.value as 'block' | 'allow')}
                 className="sm:col-span-2 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 font-semibold"
               >
-                <option value="block">Block</option>
-                <option value="allow">Allowlist</option>
+                <option value="block"><L>Block</L></option>
+                <option value="allow"><L>Allowlist</L></option>
               </select>
               <input
                 type="text"
@@ -816,11 +817,11 @@ export function RootSecurityCenterSection() {
                 onChange={(e) => setIpDuration(e.target.value)}
                 className="sm:col-span-2 px-3 py-2 font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
               >
-                <option value="15">15 min</option>
-                <option value="60">60 min</option>
-                <option value="1440">24 hours</option>
-                <option value="10080">7 days</option>
-                <option value="permanent">Permanent</option>
+                <option value="15"><L>15 min</L></option>
+                <option value="60"><L>60 min</L></option>
+                <option value="1440"><L>24 hours</L></option>
+                <option value="10080"><L>7 days</L></option>
+                <option value="permanent"><L>Permanent</L></option>
               </select>
               <button
                 type="submit"
@@ -828,7 +829,7 @@ export function RootSecurityCenterSection() {
                 className="sm:col-span-2 inline-flex items-center justify-center gap-1 px-3 py-2 rounded-lg bg-amber-700 hover:bg-amber-800 text-white font-semibold"
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span>Add Rule</span>
+                <span><L>Add Rule</L></span>
               </button>
             </div>
           </form>
@@ -837,11 +838,11 @@ export function RootSecurityCenterSection() {
             <table className="w-full text-xs text-left">
               <thead className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
                 <tr>
-                  <th className="py-3 px-4 font-semibold">Rule</th>
-                  <th className="py-3 px-4 font-semibold">Target IP / CIDR</th>
-                  <th className="py-3 px-4 font-semibold">Reason</th>
-                  <th className="py-3 px-4 font-semibold">Expiry / State</th>
-                  <th className="py-3 px-4 font-semibold text-right">Action</th>
+                  <th className="py-3 px-4 font-semibold"><L>Rule</L></th>
+                  <th className="py-3 px-4 font-semibold"><L>Target IP / CIDR</L></th>
+                  <th className="py-3 px-4 font-semibold"><L>Reason</L></th>
+                  <th className="py-3 px-4 font-semibold"><L>Expiry / State</L></th>
+                  <th className="py-3 px-4 font-semibold text-right"><L>Action</L></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -884,7 +885,7 @@ export function RootSecurityCenterSection() {
                             className="inline-flex items-center gap-1 text-rose-600 dark:text-rose-400 font-semibold hover:underline"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
-                            <span>Remove</span>
+                            <span><L>Remove</L></span>
                           </button>
                         )}
                       </td>
@@ -910,21 +911,21 @@ export function RootSecurityCenterSection() {
               className="px-3 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
             >
               <option value="all">All Severities ({data.recentEvents.length})</option>
-              <option value="critical">Critical</option>
-              <option value="high">High</option>
-              <option value="medium">Medium</option>
-              <option value="low">Low</option>
+              <option value="critical"><L>Critical</L></option>
+              <option value="high"><L>High</L></option>
+              <option value="medium"><L>Medium</L></option>
+              <option value="low"><L>Low</L></option>
             </select>
           </div>
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-x-auto">
             <table className="w-full text-xs text-left">
               <thead className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
                 <tr>
-                  <th className="py-3 px-4 font-semibold">Time</th>
-                  <th className="py-3 px-4 font-semibold">Event / Severity</th>
-                  <th className="py-3 px-4 font-semibold">Actor / IP</th>
-                  <th className="py-3 px-4 font-semibold">Endpoint</th>
-                  <th className="py-3 px-4 font-semibold">Action Taken</th>
+                  <th className="py-3 px-4 font-semibold"><L>Time</L></th>
+                  <th className="py-3 px-4 font-semibold"><L>Event / Severity</L></th>
+                  <th className="py-3 px-4 font-semibold"><L>Actor / IP</L></th>
+                  <th className="py-3 px-4 font-semibold"><L>Endpoint</L></th>
+                  <th className="py-3 px-4 font-semibold"><L>Action Taken</L></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -969,10 +970,10 @@ export function RootSecurityCenterSection() {
       {tab === 'policies' && cfgDraft && (
         <form onSubmit={handleSaveConfig} className="space-y-6">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-4">
-            <h2 className="text-sm font-bold font-display">Automated Threat Detection & Session Controls</h2>
+            <h2 className="text-sm font-bold font-display"><L>Automated Threat Detection & Session Controls</L></h2>
             <div className="grid sm:grid-cols-3 gap-4 text-xs">
               <div>
-                <label className="block font-medium mb-1">Medium Risk Threshold</label>
+                <label className="block font-medium mb-1"><L>Medium Risk Threshold</L></label>
                 <input
                   type="number"
                   value={cfgDraft.riskThresholds.medium}
@@ -986,7 +987,7 @@ export function RootSecurityCenterSection() {
                 />
               </div>
               <div>
-                <label className="block font-medium mb-1">High Risk Threshold (Auto-Terminate)</label>
+                <label className="block font-medium mb-1"><L>High Risk Threshold (Auto-Terminate)</L></label>
                 <input
                   type="number"
                   value={cfgDraft.riskThresholds.high}
@@ -1000,7 +1001,7 @@ export function RootSecurityCenterSection() {
                 />
               </div>
               <div>
-                <label className="block font-medium mb-1">Critical Risk Threshold (Lock Account)</label>
+                <label className="block font-medium mb-1"><L>Critical Risk Threshold (Lock Account)</L></label>
                 <input
                   type="number"
                   value={cfgDraft.riskThresholds.critical}
@@ -1014,7 +1015,7 @@ export function RootSecurityCenterSection() {
                 />
               </div>
               <div>
-                <label className="block font-medium mb-1">Max Concurrent Sessions / User</label>
+                <label className="block font-medium mb-1"><L>Max Concurrent Sessions / User</L></label>
                 <input
                   type="number"
                   value={cfgDraft.maxConcurrentSessionsPerUser}
@@ -1025,7 +1026,7 @@ export function RootSecurityCenterSection() {
                 />
               </div>
               <div>
-                <label className="block font-medium mb-1">Temp IP Auto-Block Duration (min)</label>
+                <label className="block font-medium mb-1"><L>Temp IP Auto-Block Duration (min)</L></label>
                 <input
                   type="number"
                   value={cfgDraft.tempIpBlockMinutes}
@@ -1036,7 +1037,7 @@ export function RootSecurityCenterSection() {
                 />
               </div>
               <div>
-                <label className="block font-medium mb-1">Anti-Scraping Max Questions / Window</label>
+                <label className="block font-medium mb-1"><L>Anti-Scraping Max Questions / Window</L></label>
                 <input
                   type="number"
                   value={cfgDraft.antiScrapingMaxQuestionsPerWindow}
@@ -1054,7 +1055,7 @@ export function RootSecurityCenterSection() {
                   checked={cfgDraft.autoTerminateHighRisk}
                   onChange={(e) => setCfgDraft({ ...cfgDraft, autoTerminateHighRisk: e.target.checked })}
                 />
-                <span>Automatically terminate sessions on High-Risk hijack score</span>
+                <span><L>Automatically terminate sessions on High-Risk hijack score</L></span>
               </label>
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
@@ -1062,23 +1063,23 @@ export function RootSecurityCenterSection() {
                   checked={cfgDraft.autoLockCriticalAccount}
                   onChange={(e) => setCfgDraft({ ...cfgDraft, autoLockCriticalAccount: e.target.checked })}
                 />
-                <span>Lock sensitive operations on Critical-Risk anomaly</span>
+                <span><L>Lock sensitive operations on Critical-Risk anomaly</L></span>
               </label>
             </div>
           </div>
 
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-4">
-            <h2 className="text-sm font-bold font-display">Per-Category Distributed Rate-Limit Policies</h2>
+            <h2 className="text-sm font-bold font-display"><L>Per-Category Distributed Rate-Limit Policies</L></h2>
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left">
                 <thead className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
                   <tr>
-                    <th className="py-2 px-3">Category</th>
-                    <th className="py-2 px-3">Per-IP / Window</th>
-                    <th className="py-2 px-3">Per-User / Window</th>
-                    <th className="py-2 px-3">10s Burst Cap</th>
-                    <th className="py-2 px-3">Max Concurrent</th>
-                    <th className="py-2 px-3">Fail Policy</th>
+                    <th className="py-2 px-3"><L>Category</L></th>
+                    <th className="py-2 px-3"><L>Per-IP / Window</L></th>
+                    <th className="py-2 px-3"><L>Per-User / Window</L></th>
+                    <th className="py-2 px-3"><L>10s Burst Cap</L></th>
+                    <th className="py-2 px-3"><L>Max Concurrent</L></th>
+                    <th className="py-2 px-3"><L>Fail Policy</L></th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -1195,7 +1196,7 @@ export function RootSecurityCenterSection() {
               onChange={(e) => setRecoverUid(e.target.value)}
               className="sm:col-span-5 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
             >
-              <option value="">Select user account…</option>
+              <option value=""><L>Select user account…</L></option>
               {adminUsers.map((u) => (
                 <option key={u.uid} value={u.uid}>
                   {u.displayName} ({u.email})
@@ -1249,7 +1250,7 @@ export function RootSecurityCenterSection() {
                       className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-semibold hover:underline"
                     >
                       <ShieldCheck className="w-3.5 h-3.5" />
-                      <span>Select for Recovery</span>
+                      <span><L>Select for Recovery</L></span>
                     </button>
                   </div>
                 ))}

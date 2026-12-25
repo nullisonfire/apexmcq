@@ -41,6 +41,7 @@ export const ALL_PERMISSIONS: PermissionMeta[] = [
   { key: 'restore_backups', label: 'Restore Backups', group: 'Operations', description: 'Verify and restore platform snapshots (Root guarded).' },
   { key: 'edit_policies', label: 'Edit Policies', group: 'Operations', description: 'Update Terms & Conditions and Privacy Policy versions.' },
   { key: 'manage_security', label: 'Manage Session Security & Hijack Reports', group: 'Operations', description: 'Inspect user hijack reports, view locked forensics, dismiss reports, and restrict attacker IPs/devices.' },
+  { key: 'manage_support', label: 'Manage Live Support', group: 'Operations', description: 'Read and reply to student live-support conversations and attachments.' },
 ];
 
 export function hasPermission(

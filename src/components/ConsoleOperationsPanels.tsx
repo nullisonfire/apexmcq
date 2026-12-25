@@ -1,3 +1,4 @@
+import { LocalizedText as L } from './LocalizedText';
 import React, { useEffect, useState } from 'react';
 import {
   CheckCircle2,
@@ -147,7 +148,7 @@ export function PaymentAccountsPanel({ accent = 'amber' }: { accent?: 'amber' | 
 
         <div className="grid sm:grid-cols-3 gap-3 text-xs">
           <div>
-            <label className="block font-medium mb-1">Account Holder Name</label>
+            <label className="block font-medium mb-1"><L>Account Holder Name</L></label>
             <input
               required
               value={holderName}
@@ -157,7 +158,7 @@ export function PaymentAccountsPanel({ accent = 'amber' }: { accent?: 'amber' | 
             />
           </div>
           <div>
-            <label className="block font-medium mb-1">Account / Mobile Number</label>
+            <label className="block font-medium mb-1"><L>Account / Mobile Number</L></label>
             <input
               required
               value={accountNumber}
@@ -167,7 +168,7 @@ export function PaymentAccountsPanel({ accent = 'amber' }: { accent?: 'amber' | 
             />
           </div>
           <div>
-            <label className="block font-medium mb-1">Account Type</label>
+            <label className="block font-medium mb-1"><L>Account Type</L></label>
             <input
               required
               value={accountType}
@@ -179,7 +180,7 @@ export function PaymentAccountsPanel({ accent = 'amber' }: { accent?: 'amber' | 
         </div>
 
         <div>
-          <p className="text-xs font-medium mb-1.5">Supported Payment Methods</p>
+          <p className="text-xs font-medium mb-1.5"><L>Supported Payment Methods</L></p>
           <div className="flex flex-wrap gap-3 text-xs">
             {ALL_PAYMENT_METHODS.map((m) => (
               <label
@@ -221,7 +222,7 @@ export function PaymentAccountsPanel({ accent = 'amber' }: { accent?: 'amber' | 
         )}
 
         <div>
-          <label className="block text-xs font-medium mb-1">Student Payment Instructions</label>
+          <label className="block text-xs font-medium mb-1"><L>Student Payment Instructions</L></label>
           <input
             value={instructions}
             onChange={(e) => setInstructions(e.target.value)}
@@ -409,7 +410,7 @@ export function SystemHealthPanel() {
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-900 dark:bg-amber-700 text-white text-xs font-semibold"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-            <span>Re-run Checks</span>
+            <span><L>Re-run Checks</L></span>
           </button>
         </div>
       </div>
@@ -508,7 +509,7 @@ export function MaintenancePanel({ accent = 'amber' }: { accent?: 'amber' | 'ind
     <div className="grid lg:grid-cols-2 gap-6">
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-bold font-display">Maintenance Mode Control</h2>
+          <h2 className="text-base font-bold font-display"><L>Maintenance Mode Control</L></h2>
           <span
             className={`text-xs font-mono font-bold uppercase ${
               settings.maintenanceMode ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400'
@@ -520,11 +521,11 @@ export function MaintenancePanel({ accent = 'amber' }: { accent?: 'amber' | 'ind
 
         <label className="flex items-center gap-3 p-3.5 rounded-lg border border-slate-200 dark:border-slate-800 text-sm font-semibold cursor-pointer">
           <input type="checkbox" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />
-          <span>Enable Maintenance Mode (Root Console remains accessible)</span>
+          <span><L>Enable Maintenance Mode (Root Console remains accessible)</L></span>
         </label>
 
         <div>
-          <label className="block text-xs font-medium mb-1">Student Notice Message</label>
+          <label className="block text-xs font-medium mb-1"><L>Student Notice Message</L></label>
           <textarea
             rows={3}
             value={message}
@@ -533,7 +534,7 @@ export function MaintenancePanel({ accent = 'amber' }: { accent?: 'amber' | 'ind
           />
         </div>
         <div>
-          <label className="block text-xs font-medium mb-1">Estimated Restoration Time (ETA)</label>
+          <label className="block text-xs font-medium mb-1"><L>Estimated Restoration Time (ETA)</L></label>
           <input
             value={eta}
             onChange={(e) => setEta(e.target.value)}
@@ -563,10 +564,10 @@ export function MaintenancePanel({ accent = 'amber' }: { accent?: 'amber' | 'ind
 
       {/* Live Preview */}
       <div className="bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-6 flex flex-col justify-center text-center">
-        <p className="text-xs font-mono text-slate-500 mb-3">Live Student Maintenance Card Preview</p>
+        <p className="text-xs font-mono text-slate-500 mb-3"><L>Live Student Maintenance Card Preview</L></p>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6">
           <Wrench className="w-7 h-7 text-amber-600 mx-auto mb-2" />
-          <h3 className="text-base font-bold font-display">Scheduled Platform Maintenance</h3>
+          <h3 className="text-base font-bold font-display"><L>Scheduled Platform Maintenance</L></h3>
           <p className="text-xs text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">{message}</p>
           <p className="text-[11px] font-mono text-slate-400 mt-3">Estimated Return: {eta}</p>
         </div>
@@ -646,9 +647,9 @@ export function CacheControlPanel() {
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-base font-bold font-display">Application Cache Invalidation</h2>
+            <h2 className="text-base font-bold font-display"><L>Application Cache Invalidation</L></h2>
             <p className="text-xs text-slate-500 mt-1">
-              Invalidates in-memory API caches and increments Firestore <code className="font-mono">cacheVersion</code> (currently v{settings.cacheVersion || 1}) without ever deleting persistent data.
+              Invalidates in-memory API caches and increments Firestore <code className="font-mono"><L>cacheVersion</L></code> (currently v{settings.cacheVersion || 1}) without ever deleting persistent data.
             </p>
           </div>
           <button
@@ -890,7 +891,7 @@ export function BackupsRestorePanel({
           {canRestore && (
             <label className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap">
               <Upload className="w-3.5 h-3.5" />
-              <span>Upload & Restore JSON</span>
+              <span><L>Upload & Restore JSON</L></span>
               <input
                 type="file"
                 accept=".json,application/json"
@@ -905,11 +906,11 @@ export function BackupsRestorePanel({
             className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap"
           >
             <RefreshCw className="w-3.5 h-3.5" />
-            <span>Refresh List</span>
+            <span><L>Refresh List</L></span>
           </button>
         </div>
         <p className="text-xs text-slate-500">
-          Every restore runs server-side schema verification (<code className="font-mono">/api/backups/verify</code>) and creates an automatic pre-restore safety snapshot before writing.
+          Every restore runs server-side schema verification (<code className="font-mono"><L>/api/backups/verify</L></code>) and creates an automatic pre-restore safety snapshot before writing.
         </p>
       </div>
 
@@ -945,11 +946,11 @@ export function BackupsRestorePanel({
           <table className="w-full text-xs text-left">
             <thead className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
               <tr>
-                <th className="py-3 px-4 font-semibold">Snapshot Label</th>
-                <th className="py-3 px-4 font-semibold">Collections</th>
-                <th className="py-3 px-4 font-semibold text-right">Size</th>
-                <th className="py-3 px-4 font-semibold text-right">Created</th>
-                <th className="py-3 px-4 font-semibold text-right">Actions</th>
+                <th className="py-3 px-4 font-semibold"><L>Snapshot Label</L></th>
+                <th className="py-3 px-4 font-semibold"><L>Collections</L></th>
+                <th className="py-3 px-4 font-semibold text-right"><L>Size</L></th>
+                <th className="py-3 px-4 font-semibold text-right"><L>Created</L></th>
+                <th className="py-3 px-4 font-semibold text-right"><L>Actions</L></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -1052,14 +1053,14 @@ export function PoliciesEditorPanel({ accent = 'amber' }: { accent?: 'amber' | '
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-bold font-display">Terms & Conditions and Privacy Policy Editor</h2>
+          <h2 className="text-base font-bold font-display"><L>Terms & Conditions and Privacy Policy Editor</L></h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Live public pages at <code className="font-mono">/terms</code> and <code className="font-mono">/privacy</code> update immediately.
+            Live public pages at <code className="font-mono"><L>/terms</L></code> and <code className="font-mono"><L>/privacy</L></code> update immediately.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3 text-xs">
           <label className="flex items-center gap-1.5">
-            <span>Version:</span>
+            <span><L>Version:</L></span>
             <input
               value={version}
               onChange={(e) => setVersion(e.target.value)}
@@ -1072,7 +1073,7 @@ export function PoliciesEditorPanel({ accent = 'amber' }: { accent?: 'amber' | '
               checked={requireReacceptance}
               onChange={(e) => setRequireReacceptance(e.target.checked)}
             />
-            <span>Require Renewed Acceptance</span>
+            <span><L>Require Renewed Acceptance</L></span>
           </label>
           <button
             type="button"
@@ -1099,7 +1100,7 @@ export function PoliciesEditorPanel({ accent = 'amber' }: { accent?: 'amber' | '
       ) : (
         <>
           <div>
-            <label className="block text-xs font-medium mb-1">Terms and Conditions</label>
+            <label className="block text-xs font-medium mb-1"><L>Terms and Conditions</L></label>
             <textarea
               rows={9}
               value={termsContent}
@@ -1109,7 +1110,7 @@ export function PoliciesEditorPanel({ accent = 'amber' }: { accent?: 'amber' | '
           </div>
 
           <div>
-            <label className="block text-xs font-medium mb-1">Privacy Policy</label>
+            <label className="block text-xs font-medium mb-1"><L>Privacy Policy</L></label>
             <textarea
               rows={9}
               value={privacyContent}
