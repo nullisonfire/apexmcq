@@ -63,6 +63,15 @@ service firebase.storage {
     // Backups are strictly denied from client access
     match /backups/{allPaths=**} {
       allow read, write: if false;
+    }    function canManageSupport() {
+      return isSignedIn() && ((firestore.get(/databases/(default)/documents/user_roles/$(request.auth.uid)).data.role == 'root' && firestore.get(/databases/(default)/documents/user_roles/$(request.auth.uid)).data.suspended == false) || (firestore.get(/databases/(default)/documents/user_roles/$(request.auth.uid)).data.role == 'admin' && firestore.get(/databases/(default)/documents/user_roles/$(request.auth.uid)).data.suspended == false && firestore.get(/databases/(default)/documents/admin_permissions/$(request.auth.uid)).data.permissions.hasAny(['manage_support'])));
+    }
+    match /support/{conversationId}/{userId}/{fileName} {
+      function conversationOwner() { return firestore.get(/databases/(default)/documents/support_conversations/$(conversationId)).data.ownerId == request.auth.uid; }
+      function allowedSupportFile() { return request.resource.contentType.matches('^(image/(png|jpeg|webp|gif)|video/(mp4|webm|quicktime)|audio/(mpeg|mp4|webm|ogg|wav)|application/(pdf|zip)|text/plain)$'); }
+      allow read: if isSignedIn() && (conversationOwner() || canManageSupport());
+      allow create, update: if isSignedIn() && (conversationOwner() || canManageSupport()) && userId == request.auth.uid && isSafeFilename(fileName) && allowedSupportFile() && request.resource.size > 0 && request.resource.size <= 30 * 1024 * 1024;
+      allow delete: if false;
     }
   }
 }
