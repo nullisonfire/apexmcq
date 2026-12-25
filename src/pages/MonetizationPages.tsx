@@ -267,7 +267,7 @@ export function PlansPage() {
 }
 
 export function OrderPaymentPage({ orderNo }: { orderNo: string }) {
-  const { orders, payments, paymentAccounts, firebaseUser, refreshAllData, navigate, notify } = usePlatform();
+  const { orders, payments, paymentAccounts, plans, firebaseUser, refreshAllData, navigate, notify } = usePlatform();
   const [loadedOrder, setLoadedOrder] = useState<OrderRecord | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -283,6 +283,8 @@ export function OrderPaymentPage({ orderNo }: { orderNo: string }) {
   const [bankName, setBankName] = useState('');
   const [receiptFile, setReceiptFile] = useState<File | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [orderVoucherCode, setOrderVoucherCode] = useState('');
+  const [applyingVoucher, setApplyingVoucher] = useState(false);
 
   useEffect(() => {
     if (selectedAccount && !selectedAccount.supportedMethods.includes(paymentMethod)) {
@@ -314,6 +316,97 @@ export function OrderPaymentPage({ orderNo }: { orderNo: string }) {
   }, [orderNo, orders]);
 
   const relatedPayments = payments.filter((p) => p.orderNo === orderNo || p.orderId === loadedOrder?.id);
+
+  const handleApplyOrderVoucher = async () => {
+    if (!firebaseUser || !loadedOrder) return;
+    if (loadedOrder.status !== 'pending_payment') {
+      notify('error', 'Voucher codes can only be applied before payment is submitted.');
+      return;
+    }
+    const cleanCode = orderVoucherCode.trim().toUpperCase();
+    if (!cleanCode) {
+      notify('error', 'Enter a voucher code first.');
+      return;
+    }
+    const plan = plans.find((item) => item.id === loadedOrder.planId);
+    if (!plan) {
+      notify('error', 'The original subscription plan could not be found. Please contact support.');
+      return;
+    }
+
+    setApplyingVoucher(true);
+    try {
+      const vouchers = await fetchCollection<VoucherRecord>(
+        'vouchers',
+        [['code', '==', cleanCode]],
+        1
+      );
+      const voucher = vouchers[0];
+      if (!voucher) throw new Error('This voucher code was not found.');
+
+      const redemptions = await fetchCollection<VoucherRedemption>('voucher_redemptions', [
+        ['userId', '==', firebaseUser.uid],
+      ]);
+      const userRedemptionCount = redemptions.filter((item) => item.voucherId === voucher.id).length;
+
+      const headers = await getAuthHeaders('POST', '/api/orders/calculate');
+      const response = await fetch('/api/orders/calculate', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          planId: plan.id,
+          planPrice: plan.price,
+          promotionalPrice: plan.promotionalPrice,
+          accessScope: plan.accessScope,
+          classId: plan.classId,
+          voucher,
+          userRedemptionCount,
+        }),
+      });
+      const result = (await response.json()) as {
+        originalPrice?: number;
+        discountAmount?: number;
+        finalAmount?: number;
+        voucherError?: string;
+        error?: string;
+      };
+      if (!response.ok) throw new Error(result.error || 'Could not calculate the voucher discount.');
+      if (result.voucherError) throw new Error(result.voucherError);
+      if (
+        typeof result.originalPrice !== 'number' ||
+        typeof result.discountAmount !== 'number' ||
+        typeof result.finalAmount !== 'number'
+      ) {
+        throw new Error('The server returned an invalid voucher calculation.');
+      }
+
+      const updatedOrder: OrderRecord = {
+        ...loadedOrder,
+        originalPrice: result.originalPrice,
+        discountAmount: result.discountAmount,
+        finalAmount: result.finalAmount,
+        voucherCode: voucher.code,
+      };
+      await saveEntityDoc(
+        'orders',
+        loadedOrder.id,
+        {
+          originalPrice: result.originalPrice,
+          discountAmount: result.discountAmount,
+          finalAmount: result.finalAmount,
+          voucherCode: voucher.code,
+        },
+        false
+      );
+      setLoadedOrder(updatedOrder);
+      await refreshAllData();
+      notify('success', `Voucher ${voucher.code} applied. New payable amount: ৳${result.finalAmount}.`);
+    } catch (error) {
+      notify('error', error instanceof Error ? error.message : 'Could not apply voucher.');
+    } finally {
+      setApplyingVoucher(false);
+    }
+  };
 
   const handlePaymentSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -418,6 +511,41 @@ export function OrderPaymentPage({ orderNo }: { orderNo: string }) {
               <p className="text-xs text-slate-600 dark:text-slate-400">
                 Scope: {loadedOrder.accessScope === 'full' ? 'Full Platform' : `Class (${loadedOrder.classId})`} · Duration: {loadedOrder.durationMonths} Month(s)
               </p>
+
+              {loadedOrder.status === 'pending_payment' && (
+                <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
+                  <label htmlFor="order-voucher-code" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    Discount Voucher Code
+                  </label>
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <input
+                      id="order-voucher-code"
+                      type="text"
+                      value={orderVoucherCode}
+                      onChange={(event) => setOrderVoucherCode(event.target.value.toUpperCase())}
+                      placeholder="Enter voucher code"
+                      autoComplete="off"
+                      className="min-h-[42px] flex-1 min-w-0 px-3 py-2 text-sm font-mono uppercase rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => void handleApplyOrderVoucher()}
+                      disabled={applyingVoucher || !orderVoucherCode.trim()}
+                      className="min-h-[42px] px-4 py-2 rounded-lg bg-sky-700 hover:bg-sky-800 disabled:opacity-50 text-white text-xs font-semibold whitespace-nowrap"
+                    >
+                      {applyingVoucher ? 'Applying…' : 'Apply Voucher'}
+                    </button>
+                  </div>
+                  {loadedOrder.voucherCode && (
+                    <p className="text-xs text-emerald-700 dark:text-emerald-400">
+                      Applied: {loadedOrder.voucherCode}
+                    </p>
+                  )}
+                  <p className="text-[11px] text-slate-500">
+                    Apply a valid discount voucher before submitting your payment.
+                  </p>
+                </div>
+              )}
 
               <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-1.5 text-sm">
                 <div className="flex justify-between">
