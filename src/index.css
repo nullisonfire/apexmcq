@@ -9,7 +9,7 @@
 
 :root {
   /* Core Neutral Palette (60-30-10 Discipline) */
-  --bg-canvas: #f8fafc;
+  --bg-canvas: #f5f8fd;
   --bg-surface: #ffffff;
   --bg-subtle: #f1f5f9;
   --bg-elevated: #ffffff;
@@ -22,6 +22,9 @@
   --text-muted: #64748b;
 
   /* Three Distinct, Harmonious Product Identities */
+  --brand-navy: #142b52;
+  --brand-blue: #2563eb;
+  --brand-teal: #14b8a6;
   --brand-navy: #142b52;
   --brand-blue: #2563eb;
   --brand-teal: #14b8a6;
@@ -46,7 +49,10 @@
 }
 
 .dark {
-  --bg-canvas: #090e1a;
+  --bg-canvas: #09142a;
+  --brand-navy: #dbeafe;
+  --brand-blue: #60a5fa;
+  --brand-teal: #2dd4bf;
   --bg-surface: #0f172a;
   --bg-subtle: #162033;
   --bg-elevated: #111c32;
@@ -59,7 +65,7 @@
 
   --accent-student: #60a5fa;
   --accent-student-hover: #3b82f6;
-  --accent-student-soft: rgba(14, 165, 233, 0.14);
+  --accent-student-soft: rgba(37, 99, 235, 0.16);
 
   --accent-admin: #818cf8;
   --accent-admin-hover: #6366f1;
@@ -266,4 +272,68 @@
 
 [data-motion="reduced"] .press-subtle:active:not(:disabled) {
   transform: none !important;
+}
+
+
+/* Porikkha Ghor shared product finish */
+:root {
+  --pg-card-radius: 1.25rem;
+  --pg-card-shadow: 0 10px 28px rgba(20, 43, 82, 0.055);
+}
+
+body {
+  background-image: radial-gradient(ellipse at 8% 0%, rgba(37, 99, 235, 0.055), transparent 34rem), radial-gradient(ellipse at 92% 12%, rgba(20, 184, 166, 0.045), transparent 30rem);
+  background-attachment: fixed;
+}
+
+[data-console] aside {
+  border-color: var(--border-hairline);
+  box-shadow: 8px 0 32px rgba(15, 23, 42, 0.025);
+}
+
+[data-console] header {
+  border-color: var(--border-hairline);
+  backdrop-filter: blur(18px);
+}
+
+[data-console] main {
+  animation: ui-fade-up 260ms var(--ease-out-expo) both;
+}
+
+[data-console] .rounded-xl.border,
+[data-console] .rounded-2xl.border,
+[data-console] .rounded-3xl.border {
+  border-radius: var(--pg-card-radius);
+  box-shadow: var(--pg-card-shadow);
+}
+
+[data-console] .bg-white {
+  background-color: var(--bg-surface);
+}
+
+[data-console="student"] aside {
+  background-image: linear-gradient(180deg, rgba(37, 99, 235, 0.035), transparent 24rem);
+}
+
+[data-console="student"] nav button[aria-current="page"] {
+  box-shadow: inset 3px 0 0 var(--brand-teal), 0 5px 14px rgba(37, 99, 235, 0.07);
+}
+
+[data-console="admin"] aside {
+  background-image: linear-gradient(180deg, rgba(37, 99, 235, 0.045), transparent 28rem);
+}
+
+[data-console="root"] aside {
+  background-image: linear-gradient(180deg, rgba(20, 184, 166, 0.045), transparent 28rem);
+}
+
+:where(button, a, input, select, textarea) {
+  transition-property: color, background-color, border-color, box-shadow, transform;
+  transition-duration: 160ms;
+  transition-timing-function: var(--ease-standard);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body { background-attachment: initial; }
+  :where(button, a, input, select, textarea) { transition: none !important; }
 }

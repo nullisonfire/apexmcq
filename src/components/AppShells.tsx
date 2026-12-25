@@ -9,6 +9,7 @@ import {
   Heart,
   History,
   LayoutDashboard,
+  Languages,
   LogOut,
   Menu,
   Moon,
@@ -23,6 +24,33 @@ import {
 } from 'lucide-react';
 import { usePlatform } from '../context/PlatformContext';
 import { SlideDrawer } from './DesignSystem';
+
+
+export function PorikkhaBrand({ compact = false }: { compact?: boolean }) {
+  return (
+    <span className="inline-flex min-w-0 items-center gap-2.5 text-left">
+      <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#142b52] via-[#1d3c70] to-[#2563eb] text-white shadow-lg shadow-blue-950/20">
+        <GraduationCap className="absolute right-1 top-0.5 h-4 w-4 text-teal-300" />
+        <span className="pt-1 text-base font-black tracking-tight">PG</span>
+      </span>
+      {!compact && <span className="min-w-0 leading-tight"><span className="block truncate text-[15px] font-extrabold text-[#142b52] dark:text-white">পরীক্ষা ঘর</span><span className="block text-[9px] font-bold uppercase tracking-[.2em] text-slate-500 dark:text-slate-400">PORIKKHA GHOR</span></span>}
+    </span>
+  );
+}
+
+export function LanguageToggle() {
+  const [language, setLanguage] = useState<'bn' | 'en'>(() => {
+    try { return window.localStorage.getItem('porikkha-language') === 'en' ? 'en' : 'bn'; } catch { return 'bn'; }
+  });
+  const toggle = () => {
+    const next = language === 'bn' ? 'en' : 'bn';
+    setLanguage(next);
+    try { window.localStorage.setItem('porikkha-language', next); } catch { /* optional preference */ }
+    document.documentElement.lang = next;
+    window.dispatchEvent(new CustomEvent('porikkha-language-change', { detail: next }));
+  };
+  return <button type="button" onClick={toggle} aria-label="Change language" title="Change language" className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-white/70 px-3 text-xs font-bold text-[#1d3c70] transition hover:border-blue-300 hover:bg-blue-50 dark:bg-slate-900/70 dark:text-blue-300 dark:hover:bg-slate-800"><Languages className="h-4 w-4" />{language === 'bn' ? 'EN' : 'বাংলা'}</button>;
+}
 
 export function PublicHeader() {
   const { path, navigate, firebaseUser, role, settings, theme, toggleTheme } = usePlatform();
@@ -42,8 +70,8 @@ export function PublicHeader() {
 
   return (
     <>
-      <header className="sticky top-0 z-30 bg-white/92 dark:bg-[#090e1a]/92 backdrop-blur-md border-b border-[var(--border-hairline)]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-4 sm:gap-8">
+      <header className="sticky top-0 z-40 border-b border-[var(--border-hairline)] bg-white/90 shadow-sm shadow-slate-900/[0.02] backdrop-blur-xl dark:bg-[#09142a]/90">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-4 sm:gap-8">
           {/* Zone 1: Brand wordmark only */}
           <a
             href="/"
@@ -53,7 +81,7 @@ export function PublicHeader() {
             }}
             className="text-base sm:text-lg font-extrabold font-display tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap shrink-0"
           >
-            {settings.platformName}
+            <PorikkhaBrand />
           </a>
 
           {/* Zone 2: 4 concise single-line nav links */}
@@ -86,6 +114,7 @@ export function PublicHeader() {
 
           {/* Zone 3: Theme toggle (desktop) + Primary CTA + mobile drawer button */}
           <div className="flex items-center gap-2 shrink-0">
+            <LanguageToggle />
             <button
               type="button"
               onClick={toggleTheme}
@@ -112,7 +141,7 @@ export function PublicHeader() {
             <button
               type="button"
               onClick={() => go(firebaseUser ? '/dashboard' : '/login')}
-              className="min-h-[38px] sm:min-h-[40px] px-3.5 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-sky-700 hover:bg-sky-800 text-white transition-colors whitespace-nowrap shrink-0 press-subtle cursor-pointer"
+              className="min-h-[38px] sm:min-h-[40px] px-3.5 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-[#1d3c70] hover:bg-blue-700 text-white shadow-md shadow-blue-950/15 transition-all whitespace-nowrap shrink-0 press-subtle cursor-pointer"
             >
               {firebaseUser ? 'Dashboard' : 'Sign In'}
             </button>
@@ -132,7 +161,7 @@ export function PublicHeader() {
       <SlideDrawer
         open={mobileOpen}
         onClose={() => setMobileOpen(false)}
-        title={settings.platformName}
+        title="পরীক্ষা ঘর"
         footerContent={
           <div className="space-y-2">
             <button
@@ -353,14 +382,14 @@ export function StudentShell({
           collapsed ? 'w-[72px]' : 'w-64'
         }`}
       >
-        <div className="h-15 px-3.5 flex items-center justify-between border-b border-[var(--border-hairline)]">
+        <div className="h-[72px] px-3.5 flex items-center justify-between border-b border-[var(--border-hairline)] bg-gradient-to-r from-[#142b52]/[0.04] to-teal-500/[0.04]">
           {!collapsed && (
             <button
               type="button"
               onClick={() => handleNav('/')}
               className="text-base font-extrabold font-display tracking-tight text-slate-900 dark:text-slate-100 truncate pl-1 cursor-pointer"
             >
-              {settings.platformName}
+              <PorikkhaBrand compact />
             </button>
           )}
           <button
@@ -602,7 +631,7 @@ export function StudentShell({
       {/* Main Content Column */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Compact Header (48px mobile / 60px desktop to maximize study canvas) */}
-        <header className="h-12 sm:h-15 sticky top-0 z-20 bg-white/92 dark:bg-[#0f172a]/92 backdrop-blur-md border-b border-[var(--border-hairline)] px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
+        <header className="h-[64px] sticky top-0 z-20 bg-white/90 dark:bg-[#0f172a]/90 backdrop-blur-xl border-b border-[var(--border-hairline)] px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-3 shadow-sm shadow-slate-900/[0.02]">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
@@ -625,6 +654,7 @@ export function StudentShell({
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            <LanguageToggle />
             {actions}
             <button
               type="button"
@@ -639,7 +669,7 @@ export function StudentShell({
 
         <main
           id="main-content"
-          className="flex-1 p-4 sm:p-6 lg:p-8 pb-22 lg:pb-8 max-w-6xl w-full mx-auto animate-fade-in"
+          className="flex-1 p-4 sm:p-6 lg:p-8 pb-22 lg:pb-8 max-w-7xl w-full mx-auto animate-fade-in"
         >
           {children}
         </main>

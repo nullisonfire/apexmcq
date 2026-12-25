@@ -6,3 +6,8 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Runtime security/session telemetry must never be committed
+.security-state.json
+security-state*.json
+apexmcq-security-state*.json

@@ -318,8 +318,9 @@ export function createApp(options: AppFactoryOptions = {}) {
     res.setHeader('X-Request-Id', correlationId);
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('X-Frame-Options', 'DENY');
     res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
-    if (isProd || req.headers['x-forwarded-proto'] === 'https') {
+    if (isProd || req.secure) {
       res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
     }
     // CSP compatible with Firebase Auth popups, App Check / reCAPTCHA Enterprise, Google Fonts, Cloud Storage images, and AI Studio iframe preview
@@ -327,7 +328,7 @@ export function createApp(options: AppFactoryOptions = {}) {
       'Content-Security-Policy',
       [
         "default-src 'self'",
-        "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://apis.google.com https://www.gstatic.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://challenges.cloudflare.com",
+        "script-src 'self' 'unsafe-inline' https://apis.google.com https://www.gstatic.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://challenges.cloudflare.com",
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
         "font-src 'self' https://fonts.gstatic.com data:",
         "img-src 'self' data: blob: https://*.googleusercontent.com https://firebasestorage.googleapis.com https://*.firebasestorage.app https://www.gstatic.com",
@@ -335,12 +336,14 @@ export function createApp(options: AppFactoryOptions = {}) {
         "frame-src 'self' https://*.firebaseapp.com https://accounts.google.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://challenges.cloudflare.com",
         "object-src 'none'",
         "base-uri 'self'",
+        "form-action 'self'",
+        "frame-ancestors 'none'",
       ].join('; ')
     );
 
     // Explicit CORS verification for /api/*
     const origin = typeof req.headers.origin === 'string' ? req.headers.origin.replace(/\/+$/, '') : '';
-    const hostOrigin = req.headers.host ? `${req.headers['x-forwarded-proto'] || req.protocol}://${req.headers.host}` : '';
+    const hostOrigin = req.headers.host ? `${req.protocol}://${req.headers.host}` : '';
     const isSameOrigin = Boolean(origin && hostOrigin && origin === hostOrigin);
     const isAllowedOrigin = Boolean(origin && (isSameOrigin || configuredOrigins.has(origin)));
 

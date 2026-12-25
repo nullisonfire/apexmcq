@@ -505,6 +505,9 @@ test('App Security: Enforces CSP/headers, Cache-Control: no-store, CORS allowlis
     const health = await apiJson(h.baseUrl, 'GET', '/api/health');
     assert.equal(health.status, 200);
     assert.ok(health.headers.get('content-security-policy')?.includes("object-src 'none'"));
+    assert.ok(health.headers.get('content-security-policy')?.includes("frame-ancestors 'none'"));
+    assert.ok(!health.headers.get('content-security-policy')?.includes("'unsafe-eval'"));
+    assert.equal(health.headers.get('x-frame-options'), 'DENY');
     assert.equal(health.headers.get('x-content-type-options'), 'nosniff');
     assert.equal(health.headers.get('referrer-policy'), 'strict-origin-when-cross-origin');
     assert.ok(health.headers.get('cache-control')?.includes('no-store'));
@@ -514,6 +517,12 @@ test('App Security: Enforces CSP/headers, Cache-Control: no-store, CORS allowlis
       headers: { Origin: 'https://evil-attacker.example' },
     });
     assert.equal(badCors.status, 403);
+
+    // An attacker cannot make an untrusted Origin appear same-origin by spoofing Host/X-Forwarded-Proto.
+    const spoofedSameOrigin = await apiJson(h.baseUrl, 'GET', '/api/health', {
+      headers: { Origin: 'https://evil-attacker.example', Host: 'evil-attacker.example', 'X-Forwarded-Proto': 'https' },
+    });
+    assert.equal(spoofedSameOrigin.status, 403);
 
     // Trusted CORS Origin accepted
     const goodCors = await apiJson(h.baseUrl, 'GET', '/api/health', {

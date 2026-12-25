@@ -43,6 +43,7 @@ import {
   SubjectBarChart,
 } from '../components/CommonUI';
 import { Button, SlideDrawer } from '../components/DesignSystem';
+import { LanguageToggle } from '../components/AppShells';
 import {
   BackupsRestorePanel,
   CacheControlPanel,
@@ -495,7 +496,7 @@ export function RootConsoleRouter({ subPath }: { subPath: string }) {
       </SlideDrawer>
 
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-14 sm:h-15 sticky top-0 z-20 bg-white/95 dark:bg-[#0f172a]/95 backdrop-blur-md border-b border-[var(--border-hairline)] px-3 sm:px-6 flex items-center justify-between gap-3">
+        <header className="h-[64px] sticky top-0 z-20 bg-white/90 dark:bg-[#0f172a]/90 backdrop-blur-xl border-b border-[var(--border-hairline)] px-3 sm:px-6 flex items-center justify-between gap-3 shadow-sm shadow-slate-900/[0.02]">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
@@ -516,6 +517,7 @@ export function RootConsoleRouter({ subPath }: { subPath: string }) {
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            <LanguageToggle />
             {settings.maintenanceMode && (
               <button
                 type="button"
