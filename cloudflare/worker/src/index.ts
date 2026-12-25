@@ -65,7 +65,7 @@ async function verifyFirebaseToken(token: string, projectId: string): Promise<{ 
         typeof payload.sub !== 'string' || !payload.sub || typeof payload.exp !== 'number' || payload.exp <= now ||
         typeof payload.iat !== 'number' || payload.iat > now + 60) return null;
 
-    const keyResponse = await fetch('https://www.googleapis.com/identitytoolkit/v3/relyingparty/publicKeys');
+    const keyResponse = await fetch('https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com');
     if (!keyResponse.ok) return null;
     const keys = await keyResponse.json() as Record<string, JsonWebKey>;
     const jwk = keys[header.kid];
