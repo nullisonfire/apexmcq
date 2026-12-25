@@ -1246,6 +1246,8 @@ function RootPermissionsMatrixSection({
   initialSelectedUid: string;
   onSelectedUidChange: (uid: string) => void;
 }) {
+  const language = useAppLanguage();
+  const t = (value: string) => translateUiText(value, language);
   const {
     adminUserRoles,
     adminPermissions,
