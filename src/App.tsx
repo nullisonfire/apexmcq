@@ -1,6 +1,7 @@
 import React, { Suspense, lazy } from 'react';
 import { ShieldAlert, LogOut, Mail, ArrowLeft } from 'lucide-react';
 import { ErrorBoundary } from './components/CommonUI';
+import { LocalizedDomAttributes } from './components/LocalizedText';
 import { OfflineBanner, PageSkeleton, SkipToContent } from './components/DesignSystem';
 import { PlatformProvider, usePlatform } from './context/PlatformContext';
 import { PublicHeader, PublicFooter } from './components/AppShells';
@@ -379,6 +380,7 @@ export default function App() {
   return (
     <ErrorBoundary>
       <PlatformProvider>
+        <LocalizedDomAttributes />
         <SkipToContent />
         <AppRouter />
         <CompromisedGate />
