@@ -514,10 +514,10 @@ export function RootConsoleRouter({ subPath }: { subPath: string }) {
             </button>
             <div className="min-w-0">
               <p className="hidden sm:block text-[11px] text-amber-700 dark:text-amber-400 font-semibold truncate leading-none mb-0.5">
-                Root Console / {activeNav?.group || 'Governance'}
+                {t('Root Console')} / {t(activeNav?.group || 'Governance')}
               </p>
               <h1 className="text-sm sm:text-base font-bold font-display text-slate-900 dark:text-slate-100 truncate">
-                {activeNav?.label || 'Root Control Center'}
+                {t(activeNav?.label || 'Root Control Center')}
               </h1>
             </div>
           </div>
@@ -1392,10 +1392,10 @@ function RootPermissionsMatrixSection({
           <div className="flex flex-wrap gap-2">
             {PERMISSION_PRESETS.map((preset) => (
               <button
-                key={preset.label}
+                key={t(preset.label)}
                 type="button"
                 disabled={busyKey !== null}
-                title={preset.description}
+                title={t(preset.description)}
                 onClick={() =>
                   void persistPermissions(
                     preset.permissions,
