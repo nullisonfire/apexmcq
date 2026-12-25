@@ -224,7 +224,7 @@ export function RootConsoleRouter({ subPath }: { subPath: string }) {
         <div className="max-w-md w-full bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-2xl p-6 space-y-4">
           <div className="flex items-center gap-2.5 text-amber-700 dark:text-amber-400">
             <ShieldAlert className="w-5 h-5" />
-            <p className="text-sm font-bold font-display"><L>Verifying Root Governance Session…</L>/p>
+            <p className="text-sm font-bold font-display"><L>Verifying Root Governance Session…</L></p>
           </div>
           <SkeletonRows rows={3} />
         </div>
@@ -415,7 +415,7 @@ export function RootConsoleRouter({ subPath }: { subPath: string }) {
               onClick={() => navigate('/root')}
               className="text-left pl-1 min-w-0 cursor-pointer"
             >
-              <span className="inline-flex items-center gap-2"><PorikkhaBrand compact /><span className="font-display font-bold text-sm text-amber-300 leading-tight truncate"><L>Root Governance</L>/span></span>
+              <span className="inline-flex items-center gap-2"><PorikkhaBrand compact /><span className="font-display font-bold text-sm text-amber-300 leading-tight truncate"><L>Root Governance</L></span></span>
               <p className="text-[11px] font-mono text-slate-400 truncate max-w-[165px]">
                 {firebaseUser.email}
               </p>
@@ -443,7 +443,7 @@ export function RootConsoleRouter({ subPath }: { subPath: string }) {
             } py-2 rounded-lg text-xs font-medium text-indigo-300 hover:bg-slate-900 cursor-pointer`}
           >
             <Shield className="w-4 h-4 shrink-0" />
-            {!collapsed && <span><L>Admin Console</L>/span>}
+            {!collapsed && <span><L>Admin Console</L></span>}
           </button>
           <button
             type="button"
@@ -454,7 +454,7 @@ export function RootConsoleRouter({ subPath }: { subPath: string }) {
             } py-2 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-900 cursor-pointer`}
           >
             <GraduationCap className="w-4 h-4 shrink-0" />
-            {!collapsed && <span><L>Student App</L>/span>}
+            {!collapsed && <span><L>Student App</L></span>}
           </button>
         </div>
       </aside>
@@ -468,7 +468,7 @@ export function RootConsoleRouter({ subPath }: { subPath: string }) {
         headerContent={
           <div className="flex items-center gap-2">
             <ShieldAlert className="w-4 h-4 text-amber-400" />
-            <span className="font-display font-bold text-sm text-amber-400"><L>Root Governance</L>/span>
+            <span className="font-display font-bold text-sm text-amber-400"><L>Root Governance</L></span>
           </div>
         }
         footerContent={
@@ -482,7 +482,7 @@ export function RootConsoleRouter({ subPath }: { subPath: string }) {
               className="w-full min-h-[42px] flex items-center gap-2 px-3 rounded-lg text-xs font-medium text-indigo-300 hover:bg-slate-900 cursor-pointer"
             >
               <Shield className="w-4 h-4" />
-              <span><L>Open Admin Console</L>/span>
+              <span><L>Open Admin Console</L></span>
             </button>
             <button
               type="button"
@@ -493,7 +493,7 @@ export function RootConsoleRouter({ subPath }: { subPath: string }) {
               className="w-full min-h-[42px] flex items-center gap-2 px-3 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-900 cursor-pointer"
             >
               <GraduationCap className="w-4 h-4" />
-              <span><L>Student Application</L>/span>
+              <span><L>Student Application</L></span>
             </button>
           </div>
         }
@@ -531,7 +531,7 @@ export function RootConsoleRouter({ subPath }: { subPath: string }) {
                 className="hidden sm:inline-flex items-center gap-1.5 min-h-[34px] px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-800 text-[11px] font-semibold text-amber-800 dark:text-amber-300 cursor-pointer"
               >
                 <Wrench className="w-3.5 h-3.5" />
-                <span><L>Maintenance Active</L>/span>
+                <span><L>Maintenance Active</L></span>
               </button>
             )}
             <button
@@ -541,7 +541,7 @@ export function RootConsoleRouter({ subPath }: { subPath: string }) {
               className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--border-hairline)] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-60 cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${syncing || adminLoading ? 'animate-spin' : ''}`} />
-              <span className="hidden sm:inline"><L>Sync</L>/span>
+              <span className="hidden sm:inline"><L>Sync</L></span>
             </button>
             <button
               type="button"
@@ -636,7 +636,7 @@ function RootDashboardSection({ onOpenSection }: { onOpenSection: (to: string) =
       {(pendingPayments > 0 || pendingReports > 0 || settings.maintenanceMode) && (
         <div className="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/60 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
           <div className="text-xs text-amber-900 dark:text-amber-200 space-y-0.5">
-            <p className="font-bold"><L>Executive Attention Queue</L>/p>
+            <p className="font-bold"><L>Executive Attention Queue</L></p>
             <p>
               {pendingPayments} pending manual payment{pendingPayments === 1 ? '' : 's'} ·{' '}
               {pendingReports} open question report{pendingReports === 1 ? '' : 's'} ·{' '}
@@ -650,7 +650,7 @@ function RootDashboardSection({ onOpenSection }: { onOpenSection: (to: string) =
                 onClick={() => onOpenSection('/root/payment-verification')}
                 className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold"
               >
-                <span><L>Review Payments</L>/span>
+                <span><L>Review Payments</L></span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             )}
@@ -660,7 +660,7 @@ function RootDashboardSection({ onOpenSection }: { onOpenSection: (to: string) =
                 onClick={() => onOpenSection('/admin/reports')}
                 className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-amber-400 dark:border-amber-700 text-amber-900 dark:text-amber-200 text-xs font-semibold hover:bg-amber-100 dark:hover:bg-amber-950/60"
               >
-                <span><L>Inspect Reports</L>/span>
+                <span><L>Inspect Reports</L></span>
               </button>
             )}
           </div>
@@ -670,14 +670,14 @@ function RootDashboardSection({ onOpenSection }: { onOpenSection: (to: string) =
       {/* 5 Categories of Executive KPIs */}
       <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
-          <p className="text-xs text-slate-500"><L>Registered Users</L>/p>
+          <p className="text-xs text-slate-500"><L>Registered Users</L></p>
           <p className="text-2xl font-bold font-mono tabular-nums mt-1">{adminUsers.length}</p>
           <p className="text-[11px] font-mono text-slate-500 mt-1.5">
             Act {activeUsers} · Ban {bannedUsers} · Rev {revokedUsers} · Susp {suspendedUsers}
           </p>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
-          <p className="text-xs text-slate-500"><L>Active Subscriptions</L>/p>
+          <p className="text-xs text-slate-500"><L>Active Subscriptions</L></p>
           <p className="text-2xl font-bold font-mono tabular-nums mt-1">
             {activeFullSubs + activeClassSubs}
           </p>
@@ -686,7 +686,7 @@ function RootDashboardSection({ onOpenSection }: { onOpenSection: (to: string) =
           </p>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
-          <p className="text-xs text-slate-500"><L>Verified Revenue</L>/p>
+          <p className="text-xs text-slate-500"><L>Verified Revenue</L></p>
           <p className="text-2xl font-bold font-mono tabular-nums text-emerald-700 dark:text-emerald-400 mt-1">
             ৳{totalRevenue}
           </p>
@@ -695,14 +695,14 @@ function RootDashboardSection({ onOpenSection }: { onOpenSection: (to: string) =
           </p>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
-          <p className="text-xs text-slate-500"><L>Academic Bank</L>/p>
+          <p className="text-xs text-slate-500"><L>Academic Bank</L></p>
           <p className="text-2xl font-bold font-mono tabular-nums mt-1">{questions.length} MCQs</p>
           <p className="text-[11px] font-mono text-slate-500 mt-1.5">
             {classes.length}C · {subjects.length}S · {chapters.length}Ch · {freeMcqs} Free · {draftMcqs} Draft ({activeMcqs} Act)
           </p>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
-          <p className="text-xs text-slate-500"><L>Student Engagement</L>/p>
+          <p className="text-xs text-slate-500"><L>Student Engagement</L></p>
           <p className="text-2xl font-bold font-mono tabular-nums mt-1">{avgAccuracy}% Acc</p>
           <p className="text-[11px] font-mono text-slate-500 mt-1.5">
             {totalExams} Exams · {totalAnswered} Qs Answered
@@ -749,11 +749,11 @@ function RootDashboardSection({ onOpenSection }: { onOpenSection: (to: string) =
       {/* Charts */}
       <div className="grid lg:grid-cols-2 gap-6">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6">
-          <h2 className="text-base font-bold font-display mb-4"><L>Payment Method Breakdown</L>/h2>
+          <h2 className="text-base font-bold font-display mb-4"><L>Payment Method Breakdown</L></h2>
           <SubjectBarChart items={methodBreakdown} />
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6">
-          <h2 className="text-base font-bold font-display mb-4"><L>Approved Payments Trend</L>/h2>
+          <h2 className="text-base font-bold font-display mb-4"><L>Approved Payments Trend</L></h2>
           <PerformanceLineChart
             valueSuffix=" BDT"
             points={approvedPayments
@@ -771,7 +771,7 @@ function RootDashboardSection({ onOpenSection }: { onOpenSection: (to: string) =
       <div className="grid lg:grid-cols-2 gap-6">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-base font-bold font-display"><L>Question Bank by Class</L>/h2>
+            <h2 className="text-base font-bold font-display"><L>Question Bank by Class</L></h2>
             <button
               type="button"
               onClick={() => onOpenSection('/admin/questions')}
@@ -785,7 +785,7 @@ function RootDashboardSection({ onOpenSection }: { onOpenSection: (to: string) =
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-base font-bold font-display"><L>Recent Governance Activity</L>/h2>
+            <h2 className="text-base font-bold font-display"><L>Recent Governance Activity</L></h2>
             <button
               type="button"
               onClick={() => onOpenSection('/root/audit-logs')}
@@ -795,7 +795,7 @@ function RootDashboardSection({ onOpenSection }: { onOpenSection: (to: string) =
             </button>
           </div>
           {adminAuditLogs.length === 0 ? (
-            <p className="text-xs text-slate-500"><L>No administrative audit events recorded yet.</L>/p>
+            <p className="text-xs text-slate-500"><L>No administrative audit events recorded yet.</L></p>
           ) : (
             <div className="divide-y divide-slate-200 dark:divide-slate-800">
               {adminAuditLogs.slice(0, 7).map((log) => (
@@ -1071,7 +1071,7 @@ function RootAdminsSection({
     <div className="space-y-6">
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-4">
         <div>
-          <h2 className="text-base font-bold font-display"><L>Assign New Administrator</L>/h2>
+          <h2 className="text-base font-bold font-display"><L>Assign New Administrator</L></h2>
           <p className="text-xs text-slate-500 mt-1">
             Select a registered student account or enter their verified Google email address. Ordinary Admins can never promote themselves to Root.
           </p>
@@ -1135,11 +1135,11 @@ function RootAdminsSection({
         <table className="w-full text-xs text-left">
           <thead className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
             <tr>
-              <th className="py-3 px-4 font-semibold"><L>Account</L>/th>
-              <th className="py-3 px-4 font-semibold"><L>Role</L>/th>
-              <th className="py-3 px-4 font-semibold"><L>Permissions</L>/th>
-              <th className="py-3 px-4 font-semibold"><L>Status</L>/th>
-              <th className="py-3 px-4 font-semibold text-right"><L>Governance Actions</L>/th>
+              <th className="py-3 px-4 font-semibold"><L>Account</L></th>
+              <th className="py-3 px-4 font-semibold"><L>Role</L></th>
+              <th className="py-3 px-4 font-semibold"><L>Permissions</L></th>
+              <th className="py-3 px-4 font-semibold"><L>Status</L></th>
+              <th className="py-3 px-4 font-semibold text-right"><L>Governance Actions</L></th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -1170,7 +1170,7 @@ function RootAdminsSection({
                   </td>
                   <td className="py-3 px-4 font-mono">
                     {r.role === 'root' ? (
-                      <span className="text-emerald-700 dark:text-emerald-400"><L>ALL (Root)</L>/span>
+                      <span className="text-emerald-700 dark:text-emerald-400"><L>ALL (Root)</L></span>
                     ) : (
                       <button
                         type="button"
@@ -1358,7 +1358,7 @@ function RootPermissionsMatrixSection({
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 className="text-sm font-bold font-display"><L>Granular 28-Permission Matrix</L>/h2>
+            <h2 className="text-sm font-bold font-display"><L>Granular 28-Permission Matrix</L></h2>
             <p className="text-xs text-slate-500 mt-0.5">
               Changes take effect immediately: disabled capabilities hide Admin UI controls and block operations.
             </p>
@@ -1621,12 +1621,12 @@ function RootSettingsSection() {
             Editable Platform Settings (Firestore-Backed)
           </h2>
           <p className="text-xs text-slate-500 mt-1">
-            Stored in <span className="font-mono"><L>system_settings/global</L>/span> so changes go live instantly without redeploying environment variables.
+            Stored in <span className="font-mono"><L>system_settings/global</L></span> so changes go live instantly without redeploying environment variables.
           </p>
         </div>
 
         <div>
-          <label className="block text-xs font-medium mb-1"><L>Platform Display Name</L>/label>
+          <label className="block text-xs font-medium mb-1"><L>Platform Display Name</L></label>
           <input
             value={platformName}
             onChange={(e) => setPlatformName(e.target.value)}
@@ -1636,7 +1636,7 @@ function RootSettingsSection() {
         </div>
 
         <div>
-          <label className="block text-xs font-medium mb-1"><L>Support Contact Email</L>/label>
+          <label className="block text-xs font-medium mb-1"><L>Support Contact Email</L></label>
           <input
             type="email"
             value={supportEmail}
@@ -1656,7 +1656,7 @@ function RootSettingsSection() {
               checked={practiceEnabled}
               onChange={(e) => setPracticeEnabled(e.target.checked)}
             />
-            <span><L>Enable Practice Mode (instant feedback & step-by-step explanations)</L>/span>
+            <span><L>Enable Practice Mode (instant feedback & step-by-step explanations)</L></span>
           </label>
           <label className="flex items-center gap-2.5 cursor-pointer">
             <input
@@ -1664,7 +1664,7 @@ function RootSettingsSection() {
               checked={examEnabled}
               onChange={(e) => setExamEnabled(e.target.checked)}
             />
-            <span><L>Enable Exam Mode (timed, answer-shielded board simulation)</L>/span>
+            <span><L>Enable Exam Mode (timed, answer-shielded board simulation)</L></span>
           </label>
         </div>
 
@@ -1682,38 +1682,38 @@ function RootSettingsSection() {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-4">
           <div className="flex items-center gap-2">
             <Server className="w-4 h-4 text-amber-700 dark:text-amber-400" />
-            <h3 className="text-sm font-bold font-display"><L>Connected Infrastructure</L>/h3>
+            <h3 className="text-sm font-bold font-display"><L>Connected Infrastructure</L></h3>
           </div>
           <dl className="space-y-2.5 text-xs">
             <div className="flex justify-between gap-3">
-              <dt className="text-slate-500"><L>Firebase Project</L>/dt>
+              <dt className="text-slate-500"><L>Firebase Project</L></dt>
               <dd className="font-mono font-semibold text-slate-900 dark:text-slate-100 truncate">
                 {FIREBASE_META.projectId}
               </dd>
             </div>
             <div className="flex justify-between gap-3">
-              <dt className="text-slate-500"><L>Firestore Database</L>/dt>
+              <dt className="text-slate-500"><L>Firestore Database</L></dt>
               <dd className="font-mono text-slate-700 dark:text-slate-300 truncate max-w-[190px]">
                 {FIREBASE_META.firestoreDatabaseId}
               </dd>
             </div>
             <div className="flex justify-between gap-3">
-              <dt className="text-slate-500"><L>Cloud Storage Bucket</L>/dt>
+              <dt className="text-slate-500"><L>Cloud Storage Bucket</L></dt>
               <dd className="font-mono text-slate-700 dark:text-slate-300 truncate max-w-[190px]">
                 {FIREBASE_META.storageBucket}
               </dd>
             </div>
             <div className="flex justify-between gap-3">
-              <dt className="text-slate-500"><L>Config Cache Version</L>/dt>
+              <dt className="text-slate-500"><L>Config Cache Version</L></dt>
               <dd className="font-mono font-semibold text-amber-700 dark:text-amber-400">
                 v{settings.cacheVersion || 1}
               </dd>
             </div>
             <div className="flex justify-between gap-3">
-              <dt className="text-slate-500"><L>Root Session</L>/dt>
+              <dt className="text-slate-500"><L>Root Session</L></dt>
               <dd className="inline-flex items-center gap-1 font-mono text-emerald-700 dark:text-emerald-400">
                 <CheckCircle2 className="w-3.5 h-3.5" />
-                <span><L>Verified</L>/span>
+                <span><L>Verified</L></span>
               </dd>
             </div>
           </dl>
@@ -1723,7 +1723,7 @@ function RootSettingsSection() {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-3">
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-amber-700 dark:text-amber-400" />
-            <h3 className="text-sm font-bold font-display"><L>Curriculum Bootstrap Utility</L>/h3>
+            <h3 className="text-sm font-bold font-display"><L>Curriculum Bootstrap Utility</L></h3>
           </div>
           <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
             Safely checks whether Firestore has starter Classes 1–12, SSC, HSC, Free Exam, plans, and sample MCQs. Existing documents are never overwritten.
@@ -1769,7 +1769,7 @@ function RootSettingsSection() {
               className="mt-0.5"
             />
             <span className="text-slate-700 dark:text-slate-300">
-              <strong><L>Re-seed starter curriculum &amp; default plans</L>/strong> after wipe (uncheck to start with a completely empty database).
+              <strong><L>Re-seed starter curriculum &amp; default plans</L></strong> after wipe (uncheck to start with a completely empty database).
             </span>
           </label>
           <label className="flex items-start gap-2.5 cursor-pointer">
@@ -1789,7 +1789,7 @@ function RootSettingsSection() {
         <div className="space-y-2.5">
           <div>
             <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-              Type <code className="font-mono font-bold text-rose-600 dark:text-rose-400"><L>RESET WHOLE PLATFORM</L>/code> to unlock
+              Type <code className="font-mono font-bold text-rose-600 dark:text-rose-400"><L>RESET WHOLE PLATFORM</L></code> to unlock
             </label>
             <input
               type="text"
