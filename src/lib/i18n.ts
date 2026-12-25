@@ -620,7 +620,13 @@ const EXTRA_BN: Record<string, string> = {
   "Block": "ব্লক করুন",
   "24 hours": "২৪ ঘণ্টা",
   "7 days": "৭ দিন",
-  "PRACTICE": "অনুশীলন"
+  "PRACTICE": "অনুশীলন",
+  "Something went wrong": "কিছু একটা সমস্যা হয়েছে",
+  "The application encountered an unexpected error. Your saved progress remains intact.": "অ্যাপ্লিকেশনে অপ্রত্যাশিত সমস্যা হয়েছে। আপনার সংরক্ষিত অগ্রগতি অক্ষত রয়েছে।",
+  "Reload Application": "অ্যাপ্লিকেশন আবার চালু করুন",
+  "No data recorded yet.": "এখনও কোনো তথ্য রেকর্ড করা হয়নি।",
+  "Loading content": "কনটেন্ট লোড হচ্ছে",
+  "Progress": "অগ্রগতি"
 };
 
 export function translateUiText(value: string, language: AppLanguage = getAppLanguage()): string {
