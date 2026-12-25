@@ -687,8 +687,8 @@ test('Session Hijacking Tests 1–12: Device binding, signature verification, re
       'X-Forwarded-For': legitIp,
       'User-Agent': uaChrome125,
     });
-    assert.equal(extra2.isNewDevice, true);
-    assert.equal(extra2.requiresStepUp, true, 'A new browser/device identity must be flagged even when it uses a known IP address.');
+    assert.equal(extra2.data.isNewDevice, true);
+    assert.equal(extra2.data.requiresStepUp, true, 'A new browser/device identity must be flagged even when it uses a known IP address.');
     const extra3 = await establishTestSession(h.baseUrl, 'token-student-a', deviceB, {
       'X-Forwarded-For': legitIp,
       'User-Agent': uaChrome125,
