@@ -1,6 +1,6 @@
 import { LocalizedText as L } from './LocalizedText';
 import { translateUiText, useAppLanguage } from '../lib/i18n';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   BarChart3,
   Bell,
@@ -44,6 +44,7 @@ export function LanguageToggle() {
   const [language, setLanguage] = useState<'bn' | 'en'>(() => {
     try { return window.localStorage.getItem('porikkha-language') === 'en' ? 'en' : 'bn'; } catch { return 'bn'; }
   });
+  useEffect(() => { document.documentElement.lang = language; }, [language]);
   const toggle = () => {
     const next = language === 'bn' ? 'en' : 'bn';
     setLanguage(next);
