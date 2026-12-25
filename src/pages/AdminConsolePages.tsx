@@ -360,7 +360,7 @@ export function AdminConsoleRouter({ subPath }: { subPath: string }) {
               className="flex items-center gap-2 font-display font-bold text-sm tracking-tight text-white pl-1 cursor-pointer"
             >
               <Shield className="w-4 h-4 text-indigo-400 shrink-0" />
-              <span className="inline-flex items-center gap-2"><PorikkhaBrand compact /><span><L>Admin Console</L>/span></span>
+              <span className="inline-flex items-center gap-2"><PorikkhaBrand compact /><span><L>Admin Console</L></span></span>
             </button>
           )}
           <button
@@ -388,7 +388,7 @@ export function AdminConsoleRouter({ subPath }: { subPath: string }) {
               } py-2 rounded-lg text-xs font-semibold text-amber-300 hover:bg-slate-800 cursor-pointer`}
             >
               <ShieldAlert className="w-4 h-4 shrink-0" />
-              {!collapsed && <span><L>Root Console</L>/span>}
+              {!collapsed && <span><L>Root Console</L></span>}
             </button>
           )}
           <button
@@ -400,7 +400,7 @@ export function AdminConsoleRouter({ subPath }: { subPath: string }) {
             } py-2 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800 cursor-pointer`}
           >
             <GraduationCap className="w-4 h-4 shrink-0" />
-            {!collapsed && <span><L>Student App</L>/span>}
+            {!collapsed && <span><L>Student App</L></span>}
           </button>
         </div>
       </aside>
@@ -414,7 +414,7 @@ export function AdminConsoleRouter({ subPath }: { subPath: string }) {
         headerContent={
           <div className="flex items-center gap-2">
             <Shield className="w-4 h-4 text-indigo-400" />
-            <span className="font-display font-bold text-sm text-white"><L>Admin Console</L>/span>
+            <span className="font-display font-bold text-sm text-white"><L>Admin Console</L></span>
           </div>
         }
         footerContent={
@@ -429,7 +429,7 @@ export function AdminConsoleRouter({ subPath }: { subPath: string }) {
                 className="w-full min-h-[42px] flex items-center gap-2 px-3 rounded-lg text-xs font-semibold text-amber-300 hover:bg-slate-800 cursor-pointer"
               >
                 <ShieldAlert className="w-4 h-4" />
-                <span><L>Root Console</L>/span>
+                <span><L>Root Console</L></span>
               </button>
             )}
             <button
@@ -441,7 +441,7 @@ export function AdminConsoleRouter({ subPath }: { subPath: string }) {
               className="w-full min-h-[42px] flex items-center gap-2 px-3 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800 cursor-pointer"
             >
               <GraduationCap className="w-4 h-4" />
-              <span><L>Student Application</L>/span>
+              <span><L>Student Application</L></span>
             </button>
           </div>
         }
@@ -571,13 +571,13 @@ function AdminOverviewSection() {
       <div className="grid lg:grid-cols-2 gap-6">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold font-display"><L>Pending Payment Queue</L>/h2>
+            <h2 className="text-sm font-bold font-display"><L>Pending Payment Queue</L></h2>
             <button type="button" onClick={() => navigate('/admin/payments')} className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
               Open Queue →
             </button>
           </div>
           {pendingPayments.length === 0 ? (
-            <p className="text-xs text-slate-500 py-4"><L>No manual payments waiting for verification.</L>/p>
+            <p className="text-xs text-slate-500 py-4"><L>No manual payments waiting for verification.</L></p>
           ) : (
             <div className="divide-y divide-slate-200 dark:divide-slate-800 text-xs">
               {pendingPayments.slice(0, 5).map((p) => (
@@ -597,13 +597,13 @@ function AdminOverviewSection() {
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold font-display"><L>Recent Administrative Audit Activity</L>/h2>
+            <h2 className="text-sm font-bold font-display"><L>Recent Administrative Audit Activity</L></h2>
             <button type="button" onClick={() => navigate('/admin/audit-logs')} className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
               Full Log →
             </button>
           </div>
           {adminAuditLogs.length === 0 ? (
-            <p className="text-xs text-slate-500 py-4"><L>Administrative actions will be logged here automatically.</L>/p>
+            <p className="text-xs text-slate-500 py-4"><L>Administrative actions will be logged here automatically.</L></p>
           ) : (
             <div className="divide-y divide-slate-200 dark:divide-slate-800 text-xs">
               {adminAuditLogs.slice(0, 5).map((log) => (
@@ -748,10 +748,10 @@ export function AdminUsersSection() {
           className="px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
         >
           <option value="all">All Statuses ({adminUsers.length})</option>
-          <option value="active"><L>Active</L>/option>
-          <option value="suspended"><L>Suspended</L>/option>
-          <option value="revoked"><L>Revoked</L>/option>
-          <option value="banned"><L>Banned</L>/option>
+          <option value="active"><L>Active</L></option>
+          <option value="suspended"><L>Suspended</L></option>
+          <option value="revoked"><L>Revoked</L></option>
+          <option value="banned"><L>Banned</L></option>
         </select>
       </div>
 
@@ -762,12 +762,12 @@ export function AdminUsersSection() {
           <table className="w-full text-xs text-left">
             <thead className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
               <tr>
-                <th className="py-3 px-4 font-semibold"><L>User</L>/th>
-                <th className="py-3 px-4 font-semibold"><L>Role</L>/th>
-                <th className="py-3 px-4 font-semibold"><L>Status</L>/th>
-                <th className="py-3 px-4 font-semibold text-right"><L>Exams</L>/th>
-                <th className="py-3 px-4 font-semibold text-right"><L>Active Subs</L>/th>
-                <th className="py-3 px-4 font-semibold text-right"><L>Actions</L>/th>
+                <th className="py-3 px-4 font-semibold"><L>User</L></th>
+                <th className="py-3 px-4 font-semibold"><L>Role</L></th>
+                <th className="py-3 px-4 font-semibold"><L>Status</L></th>
+                <th className="py-3 px-4 font-semibold text-right"><L>Exams</L></th>
+                <th className="py-3 px-4 font-semibold text-right"><L>Active Subs</L></th>
+                <th className="py-3 px-4 font-semibold text-right"><L>Actions</L></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -851,15 +851,15 @@ export function AdminUsersSection() {
 
             <div className="grid grid-cols-3 gap-3 text-xs font-mono">
               <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-                <p className="text-slate-500"><L>Exams Attempted</L>/p>
+                <p className="text-slate-500"><L>Exams Attempted</L></p>
                 <p className="text-lg font-bold mt-0.5">{inspectUser.totalExamsAttempted || 0}</p>
               </div>
               <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-                <p className="text-slate-500"><L>Questions Answered</L>/p>
+                <p className="text-slate-500"><L>Questions Answered</L></p>
                 <p className="text-lg font-bold mt-0.5">{inspectUser.totalQuestionsAttempted || 0}</p>
               </div>
               <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-                <p className="text-slate-500"><L>Accuracy</L>/p>
+                <p className="text-slate-500"><L>Accuracy</L></p>
                 <p className="text-lg font-bold mt-0.5">
                   {inspectUser.totalQuestionsAttempted > 0
                     ? `${Math.round((inspectUser.totalCorrectAnswers / inspectUser.totalQuestionsAttempted) * 100)}%`
@@ -873,7 +873,7 @@ export function AdminUsersSection() {
                 Subscriptions ({adminSubscriptions.filter((s) => s.userId === inspectUser.uid).length})
               </p>
               {adminSubscriptions.filter((s) => s.userId === inspectUser.uid).length === 0 ? (
-                <p className="text-slate-500"><L>No subscription records.</L>/p>
+                <p className="text-slate-500"><L>No subscription records.</L></p>
               ) : (
                 <div className="space-y-1.5">
                   {adminSubscriptions
@@ -902,7 +902,7 @@ export function AdminUsersSection() {
 
             {can('manage_users') && (
               <div className="space-y-2">
-                <label className="block text-xs font-semibold"><L>Internal Admin Notes (Not visible to student)</L>/label>
+                <label className="block text-xs font-semibold"><L>Internal Admin Notes (Not visible to student)</L></label>
                 <textarea
                   rows={2}
                   value={adminNoteDraft}
@@ -941,21 +941,21 @@ export function AdminUsersSection() {
       {grantUserId && (
         <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
           <form onSubmit={handleGrantSub} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl max-w-md w-full p-6 space-y-4">
-            <h2 className="text-base font-bold font-display"><L>Manually Grant Subscription</L>/h2>
+            <h2 className="text-base font-bold font-display"><L>Manually Grant Subscription</L></h2>
             <div>
-              <label className="block text-xs font-medium mb-1"><L>Access Scope</L>/label>
+              <label className="block text-xs font-medium mb-1"><L>Access Scope</L></label>
               <select
                 value={grantScope}
                 onChange={(e) => setGrantScope(e.target.value as SubscriptionScope)}
                 className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
               >
-                <option value="full"><L>Full-Platform Subscription</L>/option>
-                <option value="class"><L>Class-Specific Subscription</L>/option>
+                <option value="full"><L>Full-Platform Subscription</L></option>
+                <option value="class"><L>Class-Specific Subscription</L></option>
               </select>
             </div>
             {grantScope === 'class' && (
               <div>
-                <label className="block text-xs font-medium mb-1"><L>Target Class</L>/label>
+                <label className="block text-xs font-medium mb-1"><L>Target Class</L></label>
                 <select
                   value={grantClassId}
                   onChange={(e) => setGrantClassId(e.target.value)}
@@ -972,7 +972,7 @@ export function AdminUsersSection() {
               </div>
             )}
             <div>
-              <label className="block text-xs font-medium mb-1"><L>Duration (Months)</L>/label>
+              <label className="block text-xs font-medium mb-1"><L>Duration (Months)</L></label>
               <input
                 type="number"
                 min={1}
@@ -1078,30 +1078,30 @@ function AdminClassesSection() {
         </div>
         <div className="grid sm:grid-cols-5 gap-3 items-end">
           <div>
-            <label className="block text-xs font-medium mb-1"><L>Class Name</L>/label>
+            <label className="block text-xs font-medium mb-1"><L>Class Name</L></label>
             <input value={name} onChange={(e) => setName(e.target.value)} required placeholder="e.g. Admission Batch" className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
           </div>
           <div>
-            <label className="block text-xs font-medium mb-1"><L>Category</L>/label>
+            <label className="block text-xs font-medium mb-1"><L>Category</L></label>
             <select value={category} onChange={(e) => setCategory(e.target.value as ClassCategory)} className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
-              <option><L>Primary & Junior</L>/option>
-              <option><L>SSC</L>/option>
-              <option><L>HSC</L>/option>
-              <option><L>Free Exam</L>/option>
+              <option><L>Primary & Junior</L></option>
+              <option><L>SSC</L></option>
+              <option><L>HSC</L></option>
+              <option><L>Free Exam</L></option>
             </select>
           </div>
           <div>
-            <label className="block text-xs font-medium mb-1"><L>Description</L>/label>
+            <label className="block text-xs font-medium mb-1"><L>Description</L></label>
             <input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Brief overview" className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
           </div>
           <div>
-            <label className="block text-xs font-medium mb-1"><L>Order</L>/label>
+            <label className="block text-xs font-medium mb-1"><L>Order</L></label>
             <input type="number" min={0} value={displayOrder} onChange={(e) => setDisplayOrder(Number(e.target.value) || 0)} className="w-full px-3 py-2 text-xs font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
           </div>
           <div className="flex items-center gap-3">
             <label className="flex items-center gap-1.5 text-xs">
               <input type="checkbox" checked={isFree} onChange={(e) => setIsFree(e.target.checked)} />
-              <span><L>Free</L>/span>
+              <span><L>Free</L></span>
             </label>
             <button type="submit" className="flex-1 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">
               {editing ? 'Save' : 'Add'}
@@ -1114,11 +1114,11 @@ function AdminClassesSection() {
         <table className="w-full text-xs text-left">
           <thead className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
             <tr>
-              <th className="py-3 px-4 font-semibold"><L>Order</L>/th>
-              <th className="py-3 px-4 font-semibold"><L>Class</L>/th>
-              <th className="py-3 px-4 font-semibold"><L>Category</L>/th>
-              <th className="py-3 px-4 font-semibold"><L>Access</L>/th>
-              <th className="py-3 px-4 font-semibold text-right"><L>Actions</L>/th>
+              <th className="py-3 px-4 font-semibold"><L>Order</L></th>
+              <th className="py-3 px-4 font-semibold"><L>Class</L></th>
+              <th className="py-3 px-4 font-semibold"><L>Category</L></th>
+              <th className="py-3 px-4 font-semibold"><L>Access</L></th>
+              <th className="py-3 px-4 font-semibold text-right"><L>Actions</L></th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -1252,17 +1252,17 @@ function AdminSubjectsSection() {
         </div>
         <div className="grid sm:grid-cols-4 gap-3 items-end">
           <div>
-            <label className="block text-xs font-medium mb-1"><L>Class</L>/label>
+            <label className="block text-xs font-medium mb-1"><L>Class</L></label>
             <select value={classId} onChange={(e) => setClassId(e.target.value)} className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
               {classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </div>
           <div>
-            <label className="block text-xs font-medium mb-1"><L>Subject Name</L>/label>
+            <label className="block text-xs font-medium mb-1"><L>Subject Name</L></label>
             <input value={name} onChange={(e) => setName(e.target.value)} required placeholder="e.g. Higher Mathematics" className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
           </div>
           <div>
-            <label className="block text-xs font-medium mb-1"><L>Description</L>/label>
+            <label className="block text-xs font-medium mb-1"><L>Description</L></label>
             <input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Topics covered" className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
           </div>
           <button type="submit" className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">
@@ -1274,7 +1274,7 @@ function AdminSubjectsSection() {
       <div className="flex items-center justify-between gap-3">
         <p className="text-xs font-semibold text-slate-500">Showing {visibleSubjects.length} subject(s)</p>
         <select value={filterClassId} onChange={(e) => setFilterClassId(e.target.value)} className="px-3 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900">
-          <option value="all"><L>Filter: All Classes</L>/option>
+          <option value="all"><L>Filter: All Classes</L></option>
           {classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
       </div>
@@ -1283,10 +1283,10 @@ function AdminSubjectsSection() {
         <table className="w-full text-xs text-left">
           <thead className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
             <tr>
-              <th className="py-3 px-4 font-semibold"><L>Subject</L>/th>
-              <th className="py-3 px-4 font-semibold"><L>Class</L>/th>
-              <th className="py-3 px-4 font-semibold"><L>Description</L>/th>
-              <th className="py-3 px-4 font-semibold text-right"><L>Actions</L>/th>
+              <th className="py-3 px-4 font-semibold"><L>Subject</L></th>
+              <th className="py-3 px-4 font-semibold"><L>Class</L></th>
+              <th className="py-3 px-4 font-semibold"><L>Description</L></th>
+              <th className="py-3 px-4 font-semibold text-right"><L>Actions</L></th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -1421,7 +1421,7 @@ function AdminChaptersSection() {
         </div>
         <div className="grid sm:grid-cols-4 gap-3 items-end">
           <div>
-            <label className="block text-xs font-medium mb-1"><L>Subject</L>/label>
+            <label className="block text-xs font-medium mb-1"><L>Subject</L></label>
             <select value={subjectId} onChange={(e) => setSubjectId(e.target.value)} className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
               {subjects.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -1431,11 +1431,11 @@ function AdminChaptersSection() {
             </select>
           </div>
           <div>
-            <label className="block text-xs font-medium mb-1"><L>Chapter Title</L>/label>
+            <label className="block text-xs font-medium mb-1"><L>Chapter Title</L></label>
             <input value={name} onChange={(e) => setName(e.target.value)} required placeholder="e.g. Chapter 4: Work & Energy" className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
           </div>
           <div>
-            <label className="block text-xs font-medium mb-1"><L>Description</L>/label>
+            <label className="block text-xs font-medium mb-1"><L>Description</L></label>
             <input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Key learning outcomes" className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
           </div>
           <button type="submit" className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">
@@ -1447,7 +1447,7 @@ function AdminChaptersSection() {
       <div className="flex items-center justify-between gap-3">
         <p className="text-xs font-semibold text-slate-500">Showing {visibleChapters.length} chapter(s)</p>
         <select value={filterSubId} onChange={(e) => setFilterSubId(e.target.value)} className="px-3 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900">
-          <option value="all"><L>Filter: All Subjects</L>/option>
+          <option value="all"><L>Filter: All Subjects</L></option>
           {subjects.map((s) => (
             <option key={s.id} value={s.id}>
               {classes.find((c) => c.id === s.classId)?.name} — {s.name}
@@ -1460,10 +1460,10 @@ function AdminChaptersSection() {
         <table className="w-full text-xs text-left">
           <thead className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
             <tr>
-              <th className="py-3 px-4 font-semibold"><L>Chapter</L>/th>
-              <th className="py-3 px-4 font-semibold"><L>Subject</L>/th>
-              <th className="py-3 px-4 font-semibold text-right"><L>Questions</L>/th>
-              <th className="py-3 px-4 font-semibold text-right"><L>Actions</L>/th>
+              <th className="py-3 px-4 font-semibold"><L>Chapter</L></th>
+              <th className="py-3 px-4 font-semibold"><L>Subject</L></th>
+              <th className="py-3 px-4 font-semibold text-right"><L>Questions</L></th>
+              <th className="py-3 px-4 font-semibold text-right"><L>Actions</L></th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -1739,14 +1739,14 @@ function AdminQuestionsSection() {
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
               <select value={difficulty} onChange={(e) => setDifficulty(e.target.value as QuestionDifficulty)} className="px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
-                <option value="Easy"><L>Easy</L>/option>
-                <option value="Medium"><L>Medium</L>/option>
-                <option value="Hard"><L>Hard</L>/option>
+                <option value="Easy"><L>Easy</L></option>
+                <option value="Medium"><L>Medium</L></option>
+                <option value="Hard"><L>Hard</L></option>
               </select>
               <select value={accessScope} onChange={(e) => setAccessScope(e.target.value as AccessScope)} className="px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
-                <option value="free"><L>Scope: Free Exam</L>/option>
-                <option value="class"><L>Scope: Class Pass</L>/option>
-                <option value="full"><L>Scope: Full Pass</L>/option>
+                <option value="free"><L>Scope: Free Exam</L></option>
+                <option value="class"><L>Scope: Class Pass</L></option>
+                <option value="full"><L>Scope: Full Pass</L></option>
               </select>
               <input type="number" step="0.25" value={marks} onChange={(e) => setMarks(Number(e.target.value) || 1)} placeholder="Marks" className="px-2.5 py-2 font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
               <input type="number" step="0.25" value={negativeMarks} onChange={(e) => setNegativeMarks(Number(e.target.value) || 0)} placeholder="Neg Marks" className="px-2.5 py-2 font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
@@ -1816,20 +1816,20 @@ function AdminQuestionsSection() {
           <h2 className="text-base font-bold font-display">Question Bank ({filteredQuestions.length})</h2>
           <div className="flex flex-wrap items-center gap-2">
             <select value={filterClass} onChange={(e) => setFilterClass(e.target.value)} className="px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900">
-              <option value="all"><L>All Classes</L>/option>
+              <option value="all"><L>All Classes</L></option>
               {classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
             <select value={filterScope} onChange={(e) => setFilterScope(e.target.value)} className="px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900">
-              <option value="all"><L>All Scopes</L>/option>
-              <option value="free"><L>Free</L>/option>
-              <option value="class"><L>Class</L>/option>
-              <option value="full"><L>Full</L>/option>
+              <option value="all"><L>All Scopes</L></option>
+              <option value="free"><L>Free</L></option>
+              <option value="class"><L>Class</L></option>
+              <option value="full"><L>Full</L></option>
             </select>
             <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900">
-              <option value="all"><L>All Status</L>/option>
-              <option value="active"><L>Active</L>/option>
-              <option value="draft"><L>Draft</L>/option>
-              <option value="archived"><L>Archived</L>/option>
+              <option value="all"><L>All Status</L></option>
+              <option value="active"><L>Active</L></option>
+              <option value="draft"><L>Draft</L></option>
+              <option value="archived"><L>Archived</L></option>
             </select>
             <input
               type="text"
@@ -1845,11 +1845,11 @@ function AdminQuestionsSection() {
           <table className="w-full text-xs text-left">
             <thead className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
               <tr>
-                <th className="py-3 px-4 font-semibold"><L>Question</L>/th>
-                <th className="py-3 px-4 font-semibold"><L>Class</L>/th>
-                <th className="py-3 px-4 font-semibold"><L>Scope</L>/th>
-                <th className="py-3 px-4 font-semibold"><L>Status</L>/th>
-                <th className="py-3 px-4 font-semibold text-right"><L>Actions</L>/th>
+                <th className="py-3 px-4 font-semibold"><L>Question</L></th>
+                <th className="py-3 px-4 font-semibold"><L>Class</L></th>
+                <th className="py-3 px-4 font-semibold"><L>Scope</L></th>
+                <th className="py-3 px-4 font-semibold"><L>Status</L></th>
+                <th className="py-3 px-4 font-semibold text-right"><L>Actions</L></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -2043,10 +2043,10 @@ function AdminJsonImportSection() {
     <div className="space-y-6 max-w-4xl">
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-base font-bold font-display"><L>JSON Bulk Question Import</L>/h2>
+          <h2 className="text-base font-bold font-display"><L>JSON Bulk Question Import</L></h2>
           <button type="button" onClick={downloadSample} className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
             <Download className="w-3.5 h-3.5" />
-            <span><L>Download Sample JSON Template</L>/span>
+            <span><L>Download Sample JSON Template</L></span>
           </button>
         </div>
 
@@ -2061,15 +2061,15 @@ function AdminJsonImportSection() {
             {filteredChapters.map((ch) => <option key={ch.id} value={ch.id}>{ch.name}</option>)}
           </select>
           <select value={accessScope} onChange={(e) => setAccessScope(e.target.value as AccessScope)} className="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
-            <option value="free"><L>Free Exam</L>/option>
-            <option value="class"><L>Class Pass</L>/option>
-            <option value="full"><L>Full Pass</L>/option>
+            <option value="free"><L>Free Exam</L></option>
+            <option value="class"><L>Class Pass</L></option>
+            <option value="full"><L>Full Pass</L></option>
           </select>
         </div>
 
         <label className="block border border-dashed border-slate-300 dark:border-slate-700 rounded-xl p-5 text-center cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-950">
           <Upload className="w-5 h-5 mx-auto text-indigo-600 mb-1.5" />
-          <p className="text-xs font-medium"><L>Upload JSON file or paste JSON array below</L>/p>
+          <p className="text-xs font-medium"><L>Upload JSON file or paste JSON array below</L></p>
           <input type="file" accept=".json,application/json" className="sr-only" onChange={(e) => e.target.files?.[0] && void handleFileDrop(e.target.files[0])} />
         </label>
 
@@ -2090,7 +2090,7 @@ function AdminJsonImportSection() {
 
       {validation && (
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-4">
-          <h3 className="text-sm font-bold font-display"><L>Validation Report</L>/h3>
+          <h3 className="text-sm font-bold font-display"><L>Validation Report</L></h3>
           <div className="grid grid-cols-3 gap-4 text-xs font-mono">
             <div className="p-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-300">
               Valid Ready: {validation.validItems.length}
@@ -2261,7 +2261,7 @@ function AdminAiImportSection() {
     <div className="space-y-6 max-w-5xl">
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-5">
         <div>
-          <h2 className="text-base font-bold font-display"><L>Gemini AI Question Importer (6-Step Verified Pipeline)</L>/h2>
+          <h2 className="text-base font-bold font-display"><L>Gemini AI Question Importer (6-Step Verified Pipeline)</L></h2>
           <p className="text-xs text-slate-500 mt-1">
             All Gemini calls execute strictly on the secure Node.js backend. Extracted MCQs are never saved until you review and explicitly approve them.
           </p>
@@ -2269,35 +2269,35 @@ function AdminAiImportSection() {
 
         <div className="grid sm:grid-cols-4 gap-3 text-xs">
           <div>
-            <label className="block font-medium mb-1"><L>1. Class</L>/label>
+            <label className="block font-medium mb-1"><L>1. Class</L></label>
             <select value={classId} onChange={(e) => handleClassChange(e.target.value)} className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
               {classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </div>
           <div>
-            <label className="block font-medium mb-1"><L>Subject</L>/label>
+            <label className="block font-medium mb-1"><L>Subject</L></label>
             <select value={subjectId} onChange={(e) => handleSubjectChange(e.target.value)} className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
               {filteredSubjects.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
             </select>
           </div>
           <div>
-            <label className="block font-medium mb-1"><L>Chapter</L>/label>
+            <label className="block font-medium mb-1"><L>Chapter</L></label>
             <select value={chapterId} onChange={(e) => setChapterId(e.target.value)} className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
               {filteredChapters.map((ch) => <option key={ch.id} value={ch.id}>{ch.name}</option>)}
             </select>
           </div>
           <div>
-            <label className="block font-medium mb-1"><L>Access Scope</L>/label>
+            <label className="block font-medium mb-1"><L>Access Scope</L></label>
             <select value={accessScope} onChange={(e) => setAccessScope(e.target.value as AccessScope)} className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
-              <option value="free"><L>Free Exam</L>/option>
-              <option value="class"><L>Class Pass</L>/option>
-              <option value="full"><L>Full Pass</L>/option>
+              <option value="free"><L>Free Exam</L></option>
+              <option value="class"><L>Class Pass</L></option>
+              <option value="full"><L>Full Pass</L></option>
             </select>
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-medium mb-1"><L>2. Extraction Instructions for Gemini</L>/label>
+          <label className="block text-xs font-medium mb-1"><L>2. Extraction Instructions for Gemini</L></label>
           <textarea
             rows={2}
             value={instructions}
@@ -2307,7 +2307,7 @@ function AdminAiImportSection() {
         </div>
 
         <div>
-          <label className="block text-xs font-medium mb-1"><L>3. Paste Raw Questions, Options & Answer Key (English / বাংলা / Math)</L>/label>
+          <label className="block text-xs font-medium mb-1"><L>3. Paste Raw Questions, Options & Answer Key (English / বাংলা / Math)</L></label>
           <textarea
             rows={8}
             placeholder="Paste raw MCQs and answer keys here…"
@@ -2380,7 +2380,7 @@ function AdminAiImportSection() {
                   <span>Question #{idx + 1} · {q.difficulty}</span>
                 </label>
                 <div className="flex items-center gap-3 text-xs">
-                  {q.isDuplicate && <span className="text-amber-700 dark:text-amber-400 font-semibold"><L>Possible Duplicate</L>/span>}
+                  {q.isDuplicate && <span className="text-amber-700 dark:text-amber-400 font-semibold"><L>Possible Duplicate</L></span>}
                   {q.ambiguous && (
                     <span className="inline-flex items-center gap-1 text-rose-600 dark:text-rose-400 font-semibold">
                       <AlertTriangle className="w-3.5 h-3.5" />
@@ -2476,12 +2476,12 @@ function AdminImportHistorySection() {
       <table className="w-full text-xs text-left">
         <thead className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
           <tr>
-            <th className="py-3 px-4 font-semibold"><L>Source / File</L>/th>
-            <th className="py-3 px-4 font-semibold"><L>Type</L>/th>
-            <th className="py-3 px-4 font-semibold"><L>Imported By</L>/th>
-            <th className="py-3 px-4 font-semibold text-right"><L>Imported / Total</L>/th>
-            <th className="py-3 px-4 font-semibold text-right"><L>Duplicates</L>/th>
-            <th className="py-3 px-4 font-semibold text-right"><L>Date</L>/th>
+            <th className="py-3 px-4 font-semibold"><L>Source / File</L></th>
+            <th className="py-3 px-4 font-semibold"><L>Type</L></th>
+            <th className="py-3 px-4 font-semibold"><L>Imported By</L></th>
+            <th className="py-3 px-4 font-semibold text-right"><L>Imported / Total</L></th>
+            <th className="py-3 px-4 font-semibold text-right"><L>Duplicates</L></th>
+            <th className="py-3 px-4 font-semibold text-right"><L>Date</L></th>
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -2615,13 +2615,13 @@ function AdminReportsSection() {
       {editingQ && (
         <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
           <form onSubmit={saveQuickFix} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl max-w-lg w-full p-6 space-y-4">
-            <h2 className="text-base font-bold font-display"><L>Quick-Fix Reported MCQ</L>/h2>
+            <h2 className="text-base font-bold font-display"><L>Quick-Fix Reported MCQ</L></h2>
             <div>
-              <label className="block text-xs font-medium mb-1"><L>Question Text</L>/label>
+              <label className="block text-xs font-medium mb-1"><L>Question Text</L></label>
               <textarea rows={3} required value={editQText} onChange={(e) => setEditQText(e.target.value)} className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
             </div>
             <div>
-              <label className="block text-xs font-medium mb-1"><L>Explanation</L>/label>
+              <label className="block text-xs font-medium mb-1"><L>Explanation</L></label>
               <textarea rows={3} value={editExpl} onChange={(e) => setEditExpl(e.target.value)} className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
             </div>
             <div className="flex justify-end gap-2">
@@ -2800,10 +2800,10 @@ export function AdminPaymentsSection() {
         <div className="flex flex-wrap items-center gap-2">
           {tab === 'payments' && (
             <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as 'all' | 'pending' | 'approved' | 'rejected')} className="px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900">
-              <option value="all"><L>All Statuses</L>/option>
-              <option value="pending"><L>Pending</L>/option>
-              <option value="approved"><L>Approved</L>/option>
-              <option value="rejected"><L>Rejected</L>/option>
+              <option value="all"><L>All Statuses</L></option>
+              <option value="pending"><L>Pending</L></option>
+              <option value="approved"><L>Approved</L></option>
+              <option value="rejected"><L>Rejected</L></option>
             </select>
           )}
           <div className="relative w-64">
@@ -2854,7 +2854,7 @@ export function AdminPaymentsSection() {
                           className="text-sky-700 dark:text-sky-400 hover:underline inline-flex items-center gap-1 font-semibold"
                         >
                           <Eye className="w-3.5 h-3.5" />
-                          <span><L>View Uploaded Receipt</L>/span>
+                          <span><L>View Uploaded Receipt</L></span>
                         </button>
                       )}
                     </div>
@@ -2875,7 +2875,7 @@ export function AdminPaymentsSection() {
                             className="inline-flex items-center justify-center gap-1 px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold"
                           >
                             <CheckCircle2 className="w-3.5 h-3.5" />
-                            <span><L>Approve & Activate</L>/span>
+                            <span><L>Approve & Activate</L></span>
                           </button>
                         )}
                         {can('reject_payments') && (
@@ -2885,7 +2885,7 @@ export function AdminPaymentsSection() {
                             className="inline-flex items-center justify-center gap-1 px-3.5 py-2 rounded-lg border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-400 text-xs font-semibold"
                           >
                             <XCircle className="w-3.5 h-3.5" />
-                            <span><L>Reject</L>/span>
+                            <span><L>Reject</L></span>
                           </button>
                         )}
                       </div>
@@ -2903,12 +2903,12 @@ export function AdminPaymentsSection() {
           <table className="w-full text-xs text-left">
             <thead className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
               <tr>
-                <th className="py-3 px-4 font-semibold"><L>Order No</L>/th>
-                <th className="py-3 px-4 font-semibold"><L>Student</L>/th>
-                <th className="py-3 px-4 font-semibold"><L>Plan</L>/th>
-                <th className="py-3 px-4 font-semibold text-right"><L>Final Amount</L>/th>
-                <th className="py-3 px-4 font-semibold"><L>Status</L>/th>
-                <th className="py-3 px-4 font-semibold text-right"><L>Created</L>/th>
+                <th className="py-3 px-4 font-semibold"><L>Order No</L></th>
+                <th className="py-3 px-4 font-semibold"><L>Student</L></th>
+                <th className="py-3 px-4 font-semibold"><L>Plan</L></th>
+                <th className="py-3 px-4 font-semibold text-right"><L>Final Amount</L></th>
+                <th className="py-3 px-4 font-semibold"><L>Status</L></th>
+                <th className="py-3 px-4 font-semibold text-right"><L>Created</L></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -2973,20 +2973,20 @@ export function AdminPaymentsSection() {
             </div>
             <div className="p-5 max-h-[75vh] overflow-auto flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-950">
               {receiptPreview.loading ? (
-                <p className="text-xs text-slate-500 py-10"><L>Loading receipt proof…</L>/p>
+                <p className="text-xs text-slate-500 py-10"><L>Loading receipt proof…</L></p>
               ) : receiptPreview.error ? (
                 <p className="text-xs text-rose-600 dark:text-rose-400 py-8">{receiptPreview.error}</p>
               ) : receiptPreview.url.startsWith('data:application/pdf') ||
                 receiptPreview.url.toLowerCase().includes('.pdf') ? (
                 <div className="space-y-3 text-center py-6">
-                  <p className="text-xs text-slate-600 dark:text-slate-400"><L>PDF receipt ready to download.</L>/p>
+                  <p className="text-xs text-slate-600 dark:text-slate-400"><L>PDF receipt ready to download.</L></p>
                   <a
                     href={receiptPreview.url}
                     download={`receipt-${receiptPreview.orderNo}.pdf`}
                     className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-sky-700 text-white text-xs font-semibold"
                   >
                     <Download className="w-3.5 h-3.5" />
-                    <span><L>Download PDF Receipt</L>/span>
+                    <span><L>Download PDF Receipt</L></span>
                   </a>
                 </div>
               ) : (
@@ -3082,15 +3082,15 @@ function AdminPlansSection() {
         <div className="grid sm:grid-cols-3 gap-3">
           <input value={name} onChange={(e) => setName(e.target.value)} required placeholder="Plan Name (e.g. Class 12 — 3 Months)" className="px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
           <select value={accessScope} onChange={(e) => setAccessScope(e.target.value as SubscriptionScope)} className="px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
-            <option value="class"><L>Class-Specific Scope</L>/option>
-            <option value="full"><L>Full-Platform Scope</L>/option>
+            <option value="class"><L>Class-Specific Scope</L></option>
+            <option value="full"><L>Full-Platform Scope</L></option>
           </select>
           {accessScope === 'class' ? (
             <select value={classId} onChange={(e) => setClassId(e.target.value)} className="px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
               {classes.filter((c) => !c.isFree).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           ) : (
-            <div className="px-3 py-2 text-xs text-slate-500 flex items-center"><L>All Paid Classes Included</L>/div>
+            <div className="px-3 py-2 text-xs text-slate-500 flex items-center"><L>All Paid Classes Included</L></div>
           )}
           <input type="number" min={1} value={durationMonths} onChange={(e) => setDurationMonths(Number(e.target.value) || 1)} placeholder="Months" className="px-3 py-2 text-xs font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
           <input type="number" min={0} value={price} onChange={(e) => setPrice(Number(e.target.value) || 0)} placeholder="Price (৳)" className="px-3 py-2 text-xs font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
@@ -3106,11 +3106,11 @@ function AdminPlansSection() {
         <table className="w-full text-xs text-left">
           <thead className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
             <tr>
-              <th className="py-3 px-4 font-semibold"><L>Plan Name</L>/th>
-              <th className="py-3 px-4 font-semibold"><L>Scope</L>/th>
-              <th className="py-3 px-4 font-semibold text-right"><L>Duration</L>/th>
-              <th className="py-3 px-4 font-semibold text-right"><L>Price</L>/th>
-              <th className="py-3 px-4 font-semibold text-right"><L>Actions</L>/th>
+              <th className="py-3 px-4 font-semibold"><L>Plan Name</L></th>
+              <th className="py-3 px-4 font-semibold"><L>Scope</L></th>
+              <th className="py-3 px-4 font-semibold text-right"><L>Duration</L></th>
+              <th className="py-3 px-4 font-semibold text-right"><L>Price</L></th>
+              <th className="py-3 px-4 font-semibold text-right"><L>Actions</L></th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -3205,11 +3205,11 @@ function AdminSubscriptionsSection() {
           />
         </div>
         <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900">
-          <option value="all"><L>All Statuses</L>/option>
-          <option value="active"><L>Active</L>/option>
-          <option value="expired"><L>Expired</L>/option>
-          <option value="revoked"><L>Revoked</L>/option>
-          <option value="cancelled"><L>Cancelled</L>/option>
+          <option value="all"><L>All Statuses</L></option>
+          <option value="active"><L>Active</L></option>
+          <option value="expired"><L>Expired</L></option>
+          <option value="revoked"><L>Revoked</L></option>
+          <option value="cancelled"><L>Cancelled</L></option>
         </select>
       </div>
 
@@ -3220,11 +3220,11 @@ function AdminSubscriptionsSection() {
           <table className="w-full text-xs text-left">
             <thead className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
               <tr>
-                <th className="py-3 px-4 font-semibold"><L>Student</L>/th>
-                <th className="py-3 px-4 font-semibold"><L>Plan & Scope</L>/th>
-                <th className="py-3 px-4 font-semibold"><L>Expiry</L>/th>
-                <th className="py-3 px-4 font-semibold"><L>Status</L>/th>
-                <th className="py-3 px-4 font-semibold text-right"><L>Actions</L>/th>
+                <th className="py-3 px-4 font-semibold"><L>Student</L></th>
+                <th className="py-3 px-4 font-semibold"><L>Plan & Scope</L></th>
+                <th className="py-3 px-4 font-semibold"><L>Expiry</L></th>
+                <th className="py-3 px-4 font-semibold"><L>Status</L></th>
+                <th className="py-3 px-4 font-semibold text-right"><L>Actions</L></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -3376,56 +3376,56 @@ function AdminVouchersSection() {
     <div className="space-y-6">
       <form onSubmit={createVouchers} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 grid sm:grid-cols-4 gap-3 items-end">
         <div>
-          <label className="block text-xs font-medium mb-1"><L>Code / Batch Prefix</L>/label>
+          <label className="block text-xs font-medium mb-1"><L>Code / Batch Prefix</L></label>
           <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} required placeholder="e.g. SSC2026" className="w-full px-3 py-2 text-xs font-mono uppercase rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
         </div>
         <div>
-          <label className="block text-xs font-medium mb-1"><L>Voucher Type</L>/label>
+          <label className="block text-xs font-medium mb-1"><L>Voucher Type</L></label>
           <select value={voucherType} onChange={(e) => setVoucherType(e.target.value as 'access' | 'discount')} className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
-            <option value="discount"><L>Discount Voucher</L>/option>
-            <option value="access"><L>Access Voucher (Instant)</L>/option>
+            <option value="discount"><L>Discount Voucher</L></option>
+            <option value="access"><L>Access Voucher (Instant)</L></option>
           </select>
         </div>
         <div>
-          <label className="block text-xs font-medium mb-1"><L>Scope</L>/label>
+          <label className="block text-xs font-medium mb-1"><L>Scope</L></label>
           <select value={accessScope} onChange={(e) => setAccessScope(e.target.value as SubscriptionScope)} className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
-            <option value="full"><L>Full Platform</L>/option>
-            <option value="class"><L>Specific Class</L>/option>
+            <option value="full"><L>Full Platform</L></option>
+            <option value="class"><L>Specific Class</L></option>
           </select>
         </div>
         {accessScope === 'class' ? (
           <div>
-            <label className="block text-xs font-medium mb-1"><L>Target Class</L>/label>
+            <label className="block text-xs font-medium mb-1"><L>Target Class</L></label>
             <select value={classId} onChange={(e) => setClassId(e.target.value)} className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
               {classes.filter((c) => !c.isFree).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </div>
         ) : (
           <div>
-            <label className="block text-xs font-medium mb-1"><L>Batch Count (1–20)</L>/label>
+            <label className="block text-xs font-medium mb-1"><L>Batch Count (1–20)</L></label>
             <input type="number" min={1} max={20} value={batchCount} onChange={(e) => setBatchCount(Number(e.target.value) || 1)} className="w-full px-3 py-2 text-xs font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
           </div>
         )}
         {voucherType === 'access' ? (
           <div>
-            <label className="block text-xs font-medium mb-1"><L>Duration (Months)</L>/label>
+            <label className="block text-xs font-medium mb-1"><L>Duration (Months)</L></label>
             <input type="number" min={1} value={durationMonths} onChange={(e) => setDurationMonths(Number(e.target.value) || 1)} className="w-full px-3 py-2 text-xs font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
           </div>
         ) : (
           <>
             <div>
-              <label className="block text-xs font-medium mb-1"><L>Discount Mode</L>/label>
+              <label className="block text-xs font-medium mb-1"><L>Discount Mode</L></label>
               <select value={discountType} onChange={(e) => setDiscountType(e.target.value as 'percentage' | 'fixed')} className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
-                <option value="percentage"><L>Percentage (%)</L>/option>
-                <option value="fixed"><L>Fixed Amount (৳)</L>/option>
+                <option value="percentage"><L>Percentage (%)</L></option>
+                <option value="fixed"><L>Fixed Amount (৳)</L></option>
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium mb-1"><L>Discount Value</L>/label>
+              <label className="block text-xs font-medium mb-1"><L>Discount Value</L></label>
               <input type="number" min={1} value={discountValue} onChange={(e) => setDiscountValue(Number(e.target.value) || 10)} className="w-full px-3 py-2 text-xs font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
             </div>
             <div>
-              <label className="block text-xs font-medium mb-1"><L>Max Cap / Min Order (৳)</L>/label>
+              <label className="block text-xs font-medium mb-1"><L>Max Cap / Min Order (৳)</L></label>
               <div className="grid grid-cols-2 gap-1.5">
                 <input type="number" min={0} value={maxDiscountAmount} onChange={(e) => setMaxDiscountAmount(e.target.value)} placeholder="Max" className="px-2 py-2 text-xs font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
                 <input type="number" min={0} value={minOrderAmount} onChange={(e) => setMinOrderAmount(e.target.value)} placeholder="Min" className="px-2 py-2 text-xs font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
@@ -3434,11 +3434,11 @@ function AdminVouchersSection() {
           </>
         )}
         <div>
-          <label className="block text-xs font-medium mb-1"><L>Max Redemptions</L>/label>
+          <label className="block text-xs font-medium mb-1"><L>Max Redemptions</L></label>
           <input type="number" min={1} value={maxRedemptions} onChange={(e) => setMaxRedemptions(Number(e.target.value) || 1)} className="w-full px-3 py-2 text-xs font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
         </div>
         <div>
-          <label className="block text-xs font-medium mb-1"><L>Restrict Email (Optional)</L>/label>
+          <label className="block text-xs font-medium mb-1"><L>Restrict Email (Optional)</L></label>
           <input type="email" value={allowedEmail} onChange={(e) => setAllowedEmail(e.target.value)} placeholder="Any student" className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
         </div>
         <button type="submit" className="px-4 py-2 rounded-lg bg-indigo-600 text-white text-xs font-semibold">
@@ -3450,7 +3450,7 @@ function AdminVouchersSection() {
         <h3 className="text-sm font-bold font-display">Vouchers ({adminVouchers.length})</h3>
         <button type="button" onClick={exportCsv} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold">
           <Download className="w-3.5 h-3.5" />
-          <span><L>Export CSV</L>/span>
+          <span><L>Export CSV</L></span>
         </button>
       </div>
 
@@ -3458,11 +3458,11 @@ function AdminVouchersSection() {
         <table className="w-full text-xs text-left">
           <thead className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
             <tr>
-              <th className="py-3 px-4 font-semibold"><L>Code</L>/th>
-              <th className="py-3 px-4 font-semibold"><L>Type & Scope</L>/th>
-              <th className="py-3 px-4 font-semibold"><L>Benefit</L>/th>
-              <th className="py-3 px-4 font-semibold text-right"><L>Usage</L>/th>
-              <th className="py-3 px-4 font-semibold text-right"><L>Actions</L>/th>
+              <th className="py-3 px-4 font-semibold"><L>Code</L></th>
+              <th className="py-3 px-4 font-semibold"><L>Type & Scope</L></th>
+              <th className="py-3 px-4 font-semibold"><L>Benefit</L></th>
+              <th className="py-3 px-4 font-semibold text-right"><L>Usage</L></th>
+              <th className="py-3 px-4 font-semibold text-right"><L>Actions</L></th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -3520,16 +3520,16 @@ function AdminVouchersSection() {
       <div className="space-y-2">
         <h3 className="text-sm font-bold font-display">Redemption History ({adminVoucherRedemptions.length})</h3>
         {adminVoucherRedemptions.length === 0 ? (
-          <p className="text-xs text-slate-500"><L>No vouchers have been redeemed yet.</L>/p>
+          <p className="text-xs text-slate-500"><L>No vouchers have been redeemed yet.</L></p>
         ) : (
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-x-auto">
             <table className="w-full text-xs text-left">
               <thead className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
                 <tr>
-                  <th className="py-2.5 px-4 font-semibold"><L>Voucher Code</L>/th>
-                  <th className="py-2.5 px-4 font-semibold"><L>Type</L>/th>
-                  <th className="py-2.5 px-4 font-semibold"><L>Student</L>/th>
-                  <th className="py-2.5 px-4 font-semibold text-right"><L>Redeemed At</L>/th>
+                  <th className="py-2.5 px-4 font-semibold"><L>Voucher Code</L></th>
+                  <th className="py-2.5 px-4 font-semibold"><L>Type</L></th>
+                  <th className="py-2.5 px-4 font-semibold"><L>Student</L></th>
+                  <th className="py-2.5 px-4 font-semibold text-right"><L>Redeemed At</L></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -3618,21 +3618,21 @@ export function AdminAnnouncementsSection() {
         <div className="grid sm:grid-cols-3 gap-3">
           <input value={title} onChange={(e) => setTitle(e.target.value)} required placeholder="Announcement Title" className="px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
           <select value={targetScope} onChange={(e) => setTargetScope(e.target.value as 'global' | 'class' | 'subscription' | 'user')} className="px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
-            <option value="global"><L>Global (All Users)</L>/option>
-            <option value="class"><L>Class-Specific</L>/option>
-            <option value="subscription"><L>Subscribed Users</L>/option>
-            <option value="user"><L>Specific User UID/Email</L>/option>
+            <option value="global"><L>Global (All Users)</L></option>
+            <option value="class"><L>Class-Specific</L></option>
+            <option value="subscription"><L>Subscribed Users</L></option>
+            <option value="user"><L>Specific User UID/Email</L></option>
           </select>
           <select value={displayType} onChange={(e) => setDisplayType(e.target.value as 'banner' | 'modal' | 'notification')} className="px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
-            <option value="banner"><L>Dismissible Banner</L>/option>
-            <option value="notification"><L>In-App Notification</L>/option>
-            <option value="modal"><L>Modal Announcement</L>/option>
+            <option value="banner"><L>Dismissible Banner</L></option>
+            <option value="notification"><L>In-App Notification</L></option>
+            <option value="modal"><L>Modal Announcement</L></option>
           </select>
         </div>
 
         {targetScope === 'class' && (
           <select value={targetId} onChange={(e) => setTargetId(e.target.value)} className="w-full sm:w-64 px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
-            <option value=""><L>Select Target Class…</L>/option>
+            <option value=""><L>Select Target Class…</L></option>
             {classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
         )}
@@ -3644,7 +3644,7 @@ export function AdminAnnouncementsSection() {
         <div className="flex items-center justify-between">
           <label className="flex items-center gap-2 text-xs">
             <input type="checkbox" checked={important} onChange={(e) => setImportant(e.target.checked)} />
-            <span><L>Mark as High-Priority Announcement</L>/span>
+            <span><L>Mark as High-Priority Announcement</L></span>
           </label>
           <button type="submit" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-indigo-600 text-white text-xs font-semibold">
             <Plus className="w-3.5 h-3.5" />
@@ -3840,7 +3840,7 @@ export function AdminEmailsSection() {
       <div className="grid lg:grid-cols-12 gap-6">
         <form onSubmit={sendDispatch} className="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-base font-bold font-display"><L>Individual & Bulk Email Dispatch</L>/h2>
+            <h2 className="text-base font-bold font-display"><L>Individual & Bulk Email Dispatch</L></h2>
             {adminEmailTemplates.length > 0 && (
               <select
                 aria-label="Apply email template"
@@ -3853,7 +3853,7 @@ export function AdminEmailsSection() {
                 }}
                 className="px-3 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
               >
-                <option value=""><L>Load Template…</L>/option>
+                <option value=""><L>Load Template…</L></option>
                 {adminEmailTemplates.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
               </select>
             )}
@@ -3861,10 +3861,10 @@ export function AdminEmailsSection() {
 
           <div className="grid sm:grid-cols-2 gap-3 text-xs">
             <select value={group} onChange={(e) => setGroup(e.target.value as 'single' | 'all' | 'active' | 'subscribed')} className="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
-              <option value="single"><L>Individual User Email</L>/option>
+              <option value="single"><L>Individual User Email</L></option>
               <option value="all">All Registered Users ({adminUsers.length})</option>
-              <option value="active"><L>Active Users Only</L>/option>
-              <option value="subscribed"><L>Active Subscribers Only</L>/option>
+              <option value="active"><L>Active Users Only</L></option>
+              <option value="subscribed"><L>Active Subscribers Only</L></option>
             </select>
             {group === 'single' ? (
               <input type="email" required value={singleEmail} onChange={(e) => setSingleEmail(e.target.value)} placeholder="student@example.com" className="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950" />
@@ -3971,10 +3971,10 @@ export function AdminEmailsSection() {
         <table className="w-full text-xs text-left">
           <thead className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
             <tr>
-              <th className="py-3 px-4 font-semibold"><L>Recipients</L>/th>
-              <th className="py-3 px-4 font-semibold"><L>Subject</L>/th>
-              <th className="py-3 px-4 font-semibold"><L>Status</L>/th>
-              <th className="py-3 px-4 font-semibold text-right"><L>Date</L>/th>
+              <th className="py-3 px-4 font-semibold"><L>Recipients</L></th>
+              <th className="py-3 px-4 font-semibold"><L>Subject</L></th>
+              <th className="py-3 px-4 font-semibold"><L>Status</L></th>
+              <th className="py-3 px-4 font-semibold text-right"><L>Date</L></th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -4064,11 +4064,11 @@ export function AdminAuditLogsSection() {
           <table className="w-full text-xs text-left">
             <thead className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
               <tr>
-                <th className="py-3 px-4 font-semibold"><L>Actor</L>/th>
-                <th className="py-3 px-4 font-semibold"><L>Action</L>/th>
-                <th className="py-3 px-4 font-semibold"><L>Target</L>/th>
-                <th className="py-3 px-4 font-semibold"><L>Details</L>/th>
-                <th className="py-3 px-4 font-semibold text-right"><L>Timestamp</L>/th>
+                <th className="py-3 px-4 font-semibold"><L>Actor</L></th>
+                <th className="py-3 px-4 font-semibold"><L>Action</L></th>
+                <th className="py-3 px-4 font-semibold"><L>Target</L></th>
+                <th className="py-3 px-4 font-semibold"><L>Details</L></th>
+                <th className="py-3 px-4 font-semibold text-right"><L>Timestamp</L></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
