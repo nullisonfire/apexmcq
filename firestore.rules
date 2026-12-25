@@ -1058,6 +1058,24 @@ service cloud.firestore {
         incoming().createdAt == request.time;
       allow update: if false;
       allow delete: if isValidId(attachmentId) && isRoot();
+    }    function canManageSupport() {
+      return isRoot() || (isSignedIn() &&
+        exists(/databases/$(database)/documents/user_roles/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/user_roles/$(request.auth.uid)).data.role == 'admin' &&
+        get(/databases/$(database)/documents/user_roles/$(request.auth.uid)).data.suspended == false &&
+        exists(/databases/$(database)/documents/admin_permissions/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/admin_permissions/$(request.auth.uid)).data.permissions.hasAny(['manage_support']));
+    }
+    match /support_conversations/{conversationId} {
+      allow create: if isSignedIn() && incoming().keys().hasOnly(['ownerId','ownerName','ownerEmail','status','lastMessage','lastMessageAt','createdAt','updatedAt']) && incoming().ownerId == request.auth.uid && incoming().ownerName is string && incoming().ownerName.size() <= 120 && incoming().ownerEmail == request.auth.token.email && incoming().status == 'open' && incoming().lastMessage is string && incoming().lastMessage.size() <= 160 && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow get, list: if isSignedIn() && (existing().ownerId == request.auth.uid || canManageSupport());
+      allow update: if isSignedIn() && (existing().ownerId == request.auth.uid || canManageSupport()) && incoming().diff(existing()).affectedKeys().hasOnly(['lastMessage','lastMessageAt','updatedAt','status']) && incoming().lastMessage is string && incoming().lastMessage.size() <= 160 && incoming().status in ['open','closed'] && incoming().updatedAt == request.time;
+      allow delete: if false;
+      match /messages/{messageId} {
+        allow get, list: if isSignedIn() && (get(/databases/$(database)/documents/support_conversations/$(conversationId)).data.ownerId == request.auth.uid || canManageSupport());
+        allow create: if isSignedIn() && incoming().keys().hasOnly(['senderId','senderRole','senderName','text','attachment','createdAt']) && incoming().senderId == request.auth.uid && incoming().senderRole in ['student','admin','root'] && incoming().senderName is string && incoming().senderName.size() <= 120 && incoming().text is string && incoming().text.size() <= 5000 && incoming().createdAt == request.time && ((incoming().senderRole == 'student' && get(/databases/$(database)/documents/support_conversations/$(conversationId)).data.ownerId == request.auth.uid) || (incoming().senderRole in ['admin','root'] && canManageSupport())) && (!('attachment' in incoming()) || (incoming().attachment is map && incoming().attachment.keys().hasOnly(['name','contentType','size','url','kind']) && incoming().attachment.name is string && incoming().attachment.name.size() <= 160 && incoming().attachment.contentType is string && incoming().attachment.contentType.size() <= 100 && incoming().attachment.size is number && incoming().attachment.size > 0 && incoming().attachment.size <= 31457280 && incoming().attachment.url is string && incoming().attachment.url.size() <= 2048 && incoming().attachment.kind in ['image','video','audio','file']));
+        allow update, delete: if false;
+      }
     }
   }
 }
