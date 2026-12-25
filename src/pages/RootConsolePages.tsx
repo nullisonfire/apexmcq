@@ -204,9 +204,6 @@ export function RootConsoleRouter({ subPath }: { subPath: string }) {
   const [selectedPermAdminUid, setSelectedPermAdminUid] = useState<string>('');
   const [syncing, setSyncing] = useState(false);
 
-  const language = useAppLanguage();
-  const t = (value: string) => translateUiText(value, language);
-
   const cleanSub = subPath.replace(/^\/+/, '').replace(/\/+$/, '');
 
   const pendingPaymentsCount = adminPayments.filter((p) => p.status === 'pending').length;
