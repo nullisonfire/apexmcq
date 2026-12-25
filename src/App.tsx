@@ -5,12 +5,12 @@ import { OfflineBanner, PageSkeleton, SkipToContent } from './components/DesignS
 import { PlatformProvider, usePlatform } from './context/PlatformContext';
 import { PublicHeader, PublicFooter } from './components/AppShells';
 import {
-  LandingPage,
   LoginPage,
   PolicyPage,
   ContactPage,
   MaintenancePage,
 } from './pages/PublicPages';
+import { PorikkhaLandingPage } from './pages/PorikkhaLanding';
 
 // Route-level code splitting for fast initial LCP & mobile performance
 const StudentDashboardPage = lazy(() =>
@@ -213,7 +213,7 @@ function AppRouter() {
   }
 
   // 6. Public routes (eagerly loaded for instant LCP)
-  if (cleanPath === '/' || cleanPath === '') return <LandingPage />;
+  if (cleanPath === '/' || cleanPath === '') return <PorikkhaLandingPage />;
   if (cleanPath === '/login') return <LoginPage />;
   if (cleanPath === '/terms') return <PolicyPage kind="terms" />;
   if (cleanPath === '/privacy') return <PolicyPage kind="privacy" />;

@@ -22,9 +22,12 @@
   --text-muted: #64748b;
 
   /* Three Distinct, Harmonious Product Identities */
-  --accent-student: #0369a1;
-  --accent-student-hover: #075985;
-  --accent-student-soft: #e0f2fe;
+  --brand-navy: #142b52;
+  --brand-blue: #2563eb;
+  --brand-teal: #14b8a6;
+  --accent-student: #2563eb;
+  --accent-student-hover: #1d4ed8;
+  --accent-student-soft: #dbeafe;
 
   --accent-admin: #4338ca;
   --accent-admin-hover: #3730a3;
@@ -54,8 +57,8 @@
   --text-secondary: #cbd5e1;
   --text-muted: #94a3b8;
 
-  --accent-student: #38bdf8;
-  --accent-student-hover: #0ea5e9;
+  --accent-student: #60a5fa;
+  --accent-student-hover: #3b82f6;
   --accent-student-soft: rgba(14, 165, 233, 0.14);
 
   --accent-admin: #818cf8;
