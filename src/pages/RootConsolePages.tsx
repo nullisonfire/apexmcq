@@ -196,6 +196,9 @@ export function RootConsoleRouter({ subPath }: { subPath: string }) {
     refreshAdminData,
   } = usePlatform();
 
+  const language = useAppLanguage();
+  const t = (value: string) => translateUiText(value, language);
+
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [selectedPermAdminUid, setSelectedPermAdminUid] = useState<string>('');
