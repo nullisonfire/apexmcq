@@ -546,7 +546,7 @@ export function RootConsoleRouter({ subPath }: { subPath: string }) {
           </div>
         </header>
 
-        <main key={path} id="main-content" data-page-motion className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto animate-fade-in">
+        <main key={cleanSub} id="main-content" data-page-motion className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto animate-fade-in">
           {renderView()}
         </main>
       </div>
