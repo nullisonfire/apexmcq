@@ -1802,7 +1802,7 @@ function AdminQuestionsSection() {
             </div>
             {explanation && (
               <p className="text-xs text-slate-600 dark:text-slate-400 pt-3 border-t border-slate-200 dark:border-slate-800">
-                <span className="font-semibold text-slate-800 dark:text-slate-200"><L>Explanation:</L> /span>
+                <span className="font-semibold text-slate-800 dark:text-slate-200"><L>Explanation:</L></span>
                 <MathText text={explanation} />
               </p>
             )}
