@@ -338,7 +338,7 @@ export function OrderPaymentPage({ orderNo }: { orderNo: string }) {
     try {
       const vouchers = await fetchCollection<VoucherRecord>(
         'vouchers',
-        [['code', '==', cleanCode]],
+        [['code', '==', cleanCode], ['active', '==', true]],
         1
       );
       const voucher = vouchers[0];
