@@ -264,7 +264,7 @@ export function WrongQuestionsPage() {
                     </div>
                   </div>
                   <p className="mt-3.5 pt-3 border-t border-[var(--border-hairline)] text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                    <span className="font-semibold text-slate-800 dark:text-slate-200"><L>Explanation:</L> /span>
+                    <span className="font-semibold text-slate-800 dark:text-slate-200"><L>Explanation:</L></span>
                     <MathText text={question.explanation} />
                   </p>
                 </div>
