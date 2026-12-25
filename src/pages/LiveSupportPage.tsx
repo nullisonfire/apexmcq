@@ -37,7 +37,7 @@ function SupportMessageView({ message, mine }: { message: SupportMessage; mine: 
     let objectUrl = '';
     setMediaUrl('');
     if (!file?.url) return;
-    const workerBase = (import.meta.env.VITE_SUPPORT_FILES_URL as string | undefined)?.replace(/\\/+$/, '');
+    const workerBase = (import.meta.env.VITE_SUPPORT_FILES_URL as string | undefined)?.replace(/\/+$/, '');
     if (!workerBase || !file.url.startsWith(`${workerBase}/file/`)) { setMediaUrl(file.url); return; }
     void (async () => {
       try {
