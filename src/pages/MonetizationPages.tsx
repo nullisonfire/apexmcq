@@ -393,7 +393,7 @@ export function OrderPaymentPage({ orderNo }: { orderNo: string }) {
   return (
     <StudentShell title={`Order ${orderNo}`} breadcrumb="Monetization / Manual Payment">
       {loading ? (
-        <div className="p-8 text-sm text-slate-500"><L>Loading order summary…</L>/div>
+        <div className="p-8 text-sm text-slate-500"><L>Loading order summary…</L></div>
       ) : !loadedOrder ? (
         <EmptyState
           title="Order Not Found"
@@ -407,7 +407,7 @@ export function OrderPaymentPage({ orderNo }: { orderNo: string }) {
           <div className="lg:col-span-5 space-y-5">
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-mono text-slate-500"><L>Order Reference</L>/span>
+                <span className="text-xs font-mono text-slate-500"><L>Order Reference</L></span>
                 <span className="text-xs font-mono font-bold text-sky-700 dark:text-sky-400">
                   {loadedOrder.orderNo}
                 </span>
@@ -421,7 +421,7 @@ export function OrderPaymentPage({ orderNo }: { orderNo: string }) {
 
               <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-1.5 text-sm">
                 <div className="flex justify-between">
-                  <span className="text-slate-600 dark:text-slate-400"><L>Original Price</L>/span>
+                  <span className="text-slate-600 dark:text-slate-400"><L>Original Price</L></span>
                   <span className="font-mono tabular-nums">৳{loadedOrder.originalPrice}</span>
                 </div>
                 {loadedOrder.discountAmount > 0 && (
@@ -431,7 +431,7 @@ export function OrderPaymentPage({ orderNo }: { orderNo: string }) {
                   </div>
                 )}
                 <div className="flex justify-between pt-2 border-t border-slate-200 dark:border-slate-800 font-bold text-base">
-                  <span><L>Final Payable Amount</L>/span>
+                  <span><L>Final Payable Amount</L></span>
                   <span className="font-mono tabular-nums text-sky-700 dark:text-sky-400">
                     ৳{loadedOrder.finalAmount}
                   </span>
@@ -511,7 +511,7 @@ export function OrderPaymentPage({ orderNo }: { orderNo: string }) {
               <div className="bg-white dark:bg-slate-900 border border-amber-300 dark:border-amber-800 rounded-xl p-8">
                 <div className="flex items-center gap-2 text-amber-700 dark:text-amber-400 font-semibold text-sm mb-2">
                   <Receipt className="w-5 h-5" />
-                  <span><L>Pending Administrative Verification</L>/span>
+                  <span><L>Pending Administrative Verification</L></span>
                 </div>
                 <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
                   We have received your manual payment details for ৳{loadedOrder.finalAmount}. Once an authorized administrator verifies your transaction ID, your subscription will activate automatically and you will be notified.
@@ -535,7 +535,7 @@ export function OrderPaymentPage({ orderNo }: { orderNo: string }) {
                   <div className="p-4 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-xs text-rose-800 dark:text-rose-200 flex items-start gap-2">
                     <XCircle className="w-4 h-4 shrink-0 mt-0.5" />
                     <div>
-                      <p className="font-semibold"><L>Previous submission rejected</L>/p>
+                      <p className="font-semibold"><L>Previous submission rejected</L></p>
                       <p className="mt-0.5">{relatedPayments[0].rejectionReason}. You may retry below.</p>
                     </div>
                   </div>
@@ -649,7 +649,7 @@ export function OrderPaymentPage({ orderNo }: { orderNo: string }) {
 
             {relatedPayments.length > 0 && (
               <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
-                <h3 className="text-sm font-bold font-display mb-3"><L>Submission History for this Order</L>/h3>
+                <h3 className="text-sm font-bold font-display mb-3"><L>Submission History for this Order</L></h3>
                 <div className="divide-y divide-slate-200 dark:divide-slate-800 text-xs">
                   {relatedPayments.map((p: PaymentRecord) => (
                     <div key={p.id} className="py-2.5 flex items-center justify-between gap-4">
@@ -738,7 +738,7 @@ export function RedeemVoucherPage() {
       <div className="max-w-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 sm:p-8">
         <div className="flex items-center gap-2 text-sky-700 dark:text-sky-400 text-sm font-semibold mb-2">
           <Ticket className="w-4 h-4" />
-          <span><L>Instant Subscription Activation</L>/span>
+          <span><L>Instant Subscription Activation</L></span>
         </div>
         <h2 className="text-xl font-bold font-display text-slate-900 dark:text-slate-100">
           Enter Your Access Voucher Code
@@ -902,11 +902,11 @@ export function SubscriptionsPage() {
                 <table className="w-full text-sm text-left">
                   <thead className="border-b border-[var(--border-hairline)] text-xs text-slate-500 bg-slate-50/60 dark:bg-slate-950/40">
                     <tr>
-                      <th className="py-3 px-4 font-semibold"><L>Order No</L>/th>
-                      <th className="py-3 px-4 font-semibold"><L>Plan</L>/th>
-                      <th className="py-3 px-4 font-semibold text-right"><L>Amount</L>/th>
-                      <th className="py-3 px-4 font-semibold"><L>Status</L>/th>
-                      <th className="py-3 px-4 font-semibold text-right"><L>Action</L>/th>
+                      <th className="py-3 px-4 font-semibold"><L>Order No</L></th>
+                      <th className="py-3 px-4 font-semibold"><L>Plan</L></th>
+                      <th className="py-3 px-4 font-semibold text-right"><L>Amount</L></th>
+                      <th className="py-3 px-4 font-semibold"><L>Status</L></th>
+                      <th className="py-3 px-4 font-semibold text-right"><L>Action</L></th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--border-hairline)]">
@@ -938,12 +938,12 @@ export function SubscriptionsPage() {
                             {ord.status === 'pending_payment' || ord.status === 'rejected' ? (
                               <>
                                 <CreditCard className="w-3.5 h-3.5" />
-                                <span><L>Pay Now</L>/span>
+                                <span><L>Pay Now</L></span>
                               </>
                             ) : (
                               <>
                                 <FileText className="w-3.5 h-3.5" />
-                                <span><L>Details</L>/span>
+                                <span><L>Details</L></span>
                               </>
                             )}
                           </button>
