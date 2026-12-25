@@ -3,9 +3,9 @@ import {
   addDoc, collection, doc, onSnapshot, orderBy, query, serverTimestamp,
   setDoc, updateDoc, where,
 } from 'firebase/firestore';
-import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
+import { auth } from '../lib/firebase';
 import { ArrowLeft, FileText, Headphones, MessageCircle, Mic, Paperclip, Send, Square, X } from 'lucide-react';
-import { db, storage } from '../lib/firebase';
+import { db } from '../lib/firebase';
 import { usePlatform } from '../context/PlatformContext';
 import { StudentShell } from '../components/AppShells';
 
@@ -31,6 +31,27 @@ function attachmentKind(type: string): SupportAttachment['kind'] {
 
 function SupportMessageView({ message, mine }: { message: SupportMessage; mine: boolean }) {
   const file = message.attachment;
+  const [mediaUrl, setMediaUrl] = useState('');
+  useEffect(() => {
+    let active = true;
+    let objectUrl = '';
+    setMediaUrl('');
+    if (!file?.url) return;
+    void (async () => {
+      try {
+        const user = auth.currentUser;
+        if (!user) return;
+        const token = await user.getIdToken();
+        const result = await fetch(file.url, { headers: { Authorization: `Bearer ${token}` } });
+        if (!result.ok) throw new Error('Attachment could not be loaded.');
+        objectUrl = URL.createObjectURL(await result.blob());
+        if (active) setMediaUrl(objectUrl);
+      } catch (error) {
+        console.warn('Support attachment load failed:', error);
+      }
+    })();
+    return () => { active = false; if (objectUrl) URL.revokeObjectURL(objectUrl); };
+  }, [file?.url]);
   return (
     <div className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
       <div className={`max-w-[min(88%,42rem)] rounded-2xl px-4 py-3 shadow-sm ${mine ? 'bg-blue-600 text-white rounded-br-md' : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-bl-md'}`}>
@@ -38,10 +59,10 @@ function SupportMessageView({ message, mine }: { message: SupportMessage; mine: 
         {message.text && <p className="whitespace-pre-wrap break-words text-sm">{message.text}</p>}
         {file && (
           <div className="mt-2 overflow-hidden rounded-xl">
-            {file.kind === 'image' && <a href={file.url} target="_blank" rel="noreferrer"><img src={file.url} alt={file.name} className="max-h-72 max-w-full rounded-lg object-contain" /></a>}
-            {file.kind === 'video' && <video src={file.url} controls preload="metadata" className="max-h-72 max-w-full rounded-lg" />}
-            {file.kind === 'audio' && <audio src={file.url} controls preload="metadata" className="max-w-full" />}
-            {file.kind === 'file' && <a href={file.url} target="_blank" rel="noreferrer" className={`flex items-center gap-2 text-sm underline ${mine ? 'text-white' : 'text-blue-600 dark:text-blue-300'}`}><FileText size={18}/>{file.name}</a>}
+            {file.kind === 'image' && (mediaUrl ? <a href={mediaUrl} target="_blank" rel="noreferrer"><img src={mediaUrl} alt={file.name} className="max-h-72 max-w-full rounded-lg object-contain" /></a> : <p className="text-xs opacity-70">Loading image…</p>)}
+            {file.kind === 'video' && (mediaUrl ? <video src={mediaUrl} controls preload="metadata" className="max-h-72 max-w-full rounded-lg" /> : <p className="text-xs opacity-70">Loading video…</p>)}
+            {file.kind === 'audio' && (mediaUrl ? <audio src={mediaUrl} controls preload="metadata" className="max-w-full" /> : <p className="text-xs opacity-70">Loading audio…</p>)}
+            {file.kind === 'file' && (mediaUrl ? <a href={mediaUrl} download={file.name} className={`flex items-center gap-2 text-sm underline ${mine ? 'text-white' : 'text-blue-600 dark:text-blue-300'}`}><FileText size={18}/>{file.name}</a> : <p className="text-xs opacity-70">Loading file…</p>)}
             <div className={`mt-1 text-[10px] ${mine ? 'text-blue-100' : 'text-slate-500'}`}>{file.name} · {(file.size / 1024 / 1024).toFixed(2)} MB</div>
           </div>
         )}
@@ -150,12 +171,25 @@ export function LiveSupportPage() {
       }
       let attachment: SupportAttachment | undefined;
       if (pendingFile) {
-        const safeName = pendingFile.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(-100) || 'attachment';
-        const objectRef = ref(storage, `support/${conversationId}/${firebaseUser.uid}/${Date.now()}-${safeName}`);
-        const uploaded = await uploadBytes(objectRef, pendingFile, { contentType: pendingFile.type });
+        const workerUrl = (import.meta.env.VITE_SUPPORT_FILES_URL as string | undefined)?.replace(/\/+$/, '');
+        if (!workerUrl) throw new Error('Support file storage is not configured. Set VITE_SUPPORT_FILES_URL to your deployed Cloudflare Worker URL.');
+        const token = await firebaseUser.getIdToken();
+        const fileId = crypto.randomUUID();
+        const uploadUrl = `${workerUrl}/upload/${encodeURIComponent(conversationId)}/${encodeURIComponent(firebaseUser.uid)}/${encodeURIComponent(fileId)}`;
+        const uploaded = await fetch(uploadUrl, {
+          method: 'PUT',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': pendingFile.type,
+            'X-File-Name': pendingFile.name,
+          },
+          body: pendingFile,
+        });
+        const uploadResult = await uploaded.json().catch(() => ({})) as { error?: string; size?: number; url?: string; contentType?: string };
+        if (!uploaded.ok || !uploadResult.url) throw new Error(uploadResult.error || `File upload failed (HTTP ${uploaded.status}).`);
         attachment = {
-          name: pendingFile.name.slice(0, 160), contentType: pendingFile.type,
-          size: uploaded.metadata.size, url: await getDownloadURL(uploaded.ref), kind: attachmentKind(pendingFile.type),
+          name: pendingFile.name.slice(0, 160), contentType: uploadResult.contentType || pendingFile.type,
+          size: uploadResult.size || pendingFile.size, url: uploadResult.url, kind: attachmentKind(pendingFile.type),
         };
       }
       const senderRole = isStaff ? (role === 'root' ? 'root' : 'admin') : 'student';
