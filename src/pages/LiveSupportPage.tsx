@@ -112,8 +112,10 @@ export function LiveSupportPage() {
       chunksRef.current = [];
       recorder.ondataavailable = (event) => { if (event.data.size) chunksRef.current.push(event.data); };
       recorder.onstop = () => {
-        const blob = new Blob(chunksRef.current, { type: 'audio/webm' });
-        const voice = new File([blob], `voice-message-${Date.now()}.webm`, { type: blob.type || 'audio/webm' });
+        const recordingType = (recorder.mimeType || 'audio/webm').split(';')[0];
+        const blob = new Blob(chunksRef.current, { type: recordingType });
+        const extension = recordingType === 'audio/mp4' ? 'm4a' : 'webm';
+        const voice = new File([blob], `voice-message-${Date.now()}.${extension}`, { type: recordingType });
         chooseFile(voice);
         stream.getTracks().forEach((track) => track.stop());
         setRecording(false);
