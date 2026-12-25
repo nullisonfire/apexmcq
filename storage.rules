@@ -1,0 +1,68 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Default deny everything unless explicitly permitted below
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isSafeImage() {
+      return request.resource.contentType in ['image/png', 'image/jpeg', 'image/webp'];
+    }
+
+    function isSafeReceipt() {
+      return request.resource.contentType in ['image/png', 'image/jpeg', 'image/webp', 'application/pdf'];
+    }
+
+    function isSafeFilename(fileName) {
+      return fileName.size() >= 3 && fileName.size() <= 160 && fileName.matches('^[a-zA-Z0-9._\\-]+$');
+    }
+
+    // Payment receipts: user-scoped upload (max 4 MB), private read (owner only via Storage rules;
+    // Admins review signed download URLs stored in Firestore payment records or via Admin SDK)
+    match /receipts/{userId}/{fileName} {
+      allow read: if isOwner(userId);
+      allow create, update: if isOwner(userId)
+        && isSafeFilename(fileName)
+        && isSafeReceipt()
+        && request.resource.size > 0
+        && request.resource.size <= 4 * 1024 * 1024;
+      allow delete: if false;
+    }
+
+    // User profile avatars: user-scoped upload (max 2 MB, safe raster images only — SVG disallowed)
+    match /avatars/{userId}/{fileName} {
+      allow read: if isSignedIn();
+      allow create, update: if isOwner(userId)
+        && isSafeFilename(fileName)
+        && isSafeImage()
+        && request.resource.size > 0
+        && request.resource.size <= 2 * 1024 * 1024;
+      allow delete: if isOwner(userId);
+    }
+
+    // Question diagrams/images: authenticated read, restricted upload (max 3 MB, safe images only)
+    match /questions/{userId}/{fileName} {
+      allow read: if isSignedIn();
+      allow create, update: if isOwner(userId)
+        && isSafeFilename(fileName)
+        && isSafeImage()
+        && request.resource.size > 0
+        && request.resource.size <= 3 * 1024 * 1024;
+      allow delete: if false;
+    }
+
+    // Backups are strictly denied from client access
+    match /backups/{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

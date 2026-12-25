@@ -1,0 +1,625 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Registered student, admin, or root user profile",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 256, "format": "email" },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "photoURL": { "type": "string", "maxLength": 512 },
+        "status": { "type": "string", "enum": ["active", "suspended", "banned", "revoked"], "maxLength": 32 },
+        "studyStreak": { "type": "number" },
+        "totalExamsAttempted": { "type": "number" },
+        "totalQuestionsAttempted": { "type": "number" },
+        "totalCorrectAnswers": { "type": "number" },
+        "totalIncorrectAnswers": { "type": "number" },
+        "emailNotificationsEnabled": { "type": "boolean" },
+        "adminNotes": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "status", "createdAt", "updatedAt"]
+    },
+    "UserRole": {
+      "title": "UserRole",
+      "description": "Hierarchical role assignment for a user",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 256 },
+        "role": { "type": "string", "enum": ["root", "admin", "student"], "maxLength": 32 },
+        "suspended": { "type": "boolean" },
+        "assignedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "suspended", "createdAt", "updatedAt"]
+    },
+    "AdminPermission": {
+      "title": "AdminPermission",
+      "description": "Granular 28-permission matrix for an Admin user",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 256 },
+        "permissions": { "type": "array" },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "permissions", "createdAt", "updatedAt"]
+    },
+    "AcademicClass": {
+      "title": "AcademicClass",
+      "description": "Academic class (Class 1-12, SSC, HSC, Free Exam)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 120 },
+        "category": { "type": "string", "enum": ["Primary & Junior", "SSC", "HSC", "Free Exam"], "maxLength": 64 },
+        "description": { "type": "string", "maxLength": 500 },
+        "isFree": { "type": "boolean" },
+        "active": { "type": "boolean" },
+        "displayOrder": { "type": "number" },
+        "subjectCount": { "type": "number" },
+        "questionCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "category", "description", "isFree", "active", "displayOrder", "createdAt", "updatedAt"]
+    },
+    "Subject": {
+      "title": "Subject",
+      "description": "Academic subject associated with a class",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "classId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 500 },
+        "icon": { "type": "string", "maxLength": 64 },
+        "displayOrder": { "type": "number" },
+        "active": { "type": "boolean" },
+        "chapterCount": { "type": "number" },
+        "questionCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "classId", "name", "description", "displayOrder", "active", "createdAt", "updatedAt"]
+    },
+    "Chapter": {
+      "title": "Chapter",
+      "description": "Chapter belonging to a subject",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "classId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subjectId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 500 },
+        "displayOrder": { "type": "number" },
+        "active": { "type": "boolean" },
+        "questionCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "classId", "subjectId", "name", "description", "displayOrder", "active", "createdAt", "updatedAt"]
+    },
+    "Question": {
+      "title": "Question",
+      "description": "MCQ question bank item with options, explanation, and access scope",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "classId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subjectId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "chapterId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "questionText": { "type": "string", "maxLength": 2000 },
+        "imageUrl": { "type": "string", "maxLength": 512 },
+        "options": { "type": "array" },
+        "correctIndex": { "type": "number" },
+        "explanation": { "type": "string", "maxLength": 2000 },
+        "difficulty": { "type": "string", "enum": ["Easy", "Medium", "Hard"], "maxLength": 32 },
+        "tags": { "type": "array" },
+        "source": { "type": "string", "maxLength": 256 },
+        "marks": { "type": "number" },
+        "negativeMarks": { "type": "number" },
+        "accessScope": { "type": "string", "enum": ["free", "class", "full"], "maxLength": 32 },
+        "status": { "type": "string", "enum": ["active", "draft", "archived"], "maxLength": 32 },
+        "creatorId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "classId", "subjectId", "chapterId", "questionText", "options", "correctIndex", "explanation", "difficulty", "marks", "accessScope", "status", "creatorId", "createdAt", "updatedAt"]
+    },
+    "QuestionImport": {
+      "title": "QuestionImport",
+      "description": "Record of JSON or Gemini AI bulk question import",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "importType": { "type": "string", "enum": ["json", "ai"], "maxLength": 32 },
+        "fileName": { "type": "string", "maxLength": 256 },
+        "importedBy": { "type": "string", "maxLength": 128 },
+        "importedByEmail": { "type": "string", "maxLength": 256 },
+        "classId": { "type": "string", "maxLength": 128 },
+        "subjectId": { "type": "string", "maxLength": 128 },
+        "totalQuestions": { "type": "number" },
+        "successfulImports": { "type": "number" },
+        "failedImports": { "type": "number" },
+        "duplicateCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "importType", "fileName", "importedBy", "totalQuestions", "successfulImports", "failedImports", "duplicateCount", "createdAt"]
+    },
+    "QuestionReport": {
+      "title": "QuestionReport",
+      "description": "Student reported issue or correction suggestion on a question",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "questionId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userEmail": { "type": "string", "maxLength": 256 },
+        "reason": { "type": "string", "maxLength": 256 },
+        "suggestion": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["pending", "resolved", "dismissed"], "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "questionId", "userId", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "SubscriptionPlan": {
+      "title": "SubscriptionPlan",
+      "description": "Configurable class-specific or full-platform subscription plan",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 120 },
+        "accessScope": { "type": "string", "enum": ["class", "full"], "maxLength": 32 },
+        "classId": { "type": "string", "maxLength": 128 },
+        "durationMonths": { "type": "number" },
+        "price": { "type": "number" },
+        "promotionalPrice": { "type": "number" },
+        "description": { "type": "string", "maxLength": 500 },
+        "active": { "type": "boolean" },
+        "displayOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "accessScope", "durationMonths", "price", "description", "active", "displayOrder", "createdAt", "updatedAt"]
+    },
+    "Subscription": {
+      "title": "Subscription",
+      "description": "Active, expired, or revoked user subscription entitlement",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userEmail": { "type": "string", "maxLength": 256 },
+        "planId": { "type": "string", "maxLength": 128 },
+        "planName": { "type": "string", "maxLength": 120 },
+        "accessScope": { "type": "string", "enum": ["class", "full"], "maxLength": 32 },
+        "classId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["active", "expired", "cancelled", "revoked", "pending_verification"], "maxLength": 32 },
+        "startDate": { "type": "string", "maxLength": 64 },
+        "expiryDate": { "type": "string", "maxLength": 64 },
+        "orderId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "planId", "planName", "accessScope", "status", "startDate", "expiryDate", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Subscription purchase order with locked server-verified pricing",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderNo": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userEmail": { "type": "string", "maxLength": 256 },
+        "planId": { "type": "string", "maxLength": 128 },
+        "planName": { "type": "string", "maxLength": 120 },
+        "accessScope": { "type": "string", "enum": ["class", "full"], "maxLength": 32 },
+        "classId": { "type": "string", "maxLength": 128 },
+        "durationMonths": { "type": "number" },
+        "originalPrice": { "type": "number" },
+        "discountAmount": { "type": "number" },
+        "finalAmount": { "type": "number" },
+        "voucherCode": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["pending_payment", "pending_verification", "paid", "rejected", "cancelled"], "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orderNo", "userId", "planId", "planName", "accessScope", "durationMonths", "originalPrice", "discountAmount", "finalAmount", "status", "createdAt", "updatedAt"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Manual payment verification submission for an order",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderNo": { "type": "string", "maxLength": 64 },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userEmail": { "type": "string", "maxLength": 256 },
+        "paymentMethod": { "type": "string", "enum": ["bKash", "Nagad", "Rocket", "Upay", "Bank Transfer"], "maxLength": 32 },
+        "receivingAccountId": { "type": "string", "maxLength": 128 },
+        "receivingAccountNumber": { "type": "string", "maxLength": 64 },
+        "senderAccountNumber": { "type": "string", "maxLength": 64 },
+        "transactionId": { "type": "string", "maxLength": 128 },
+        "bankName": { "type": "string", "maxLength": 120 },
+        "amountPaid": { "type": "number" },
+        "receiptUrl": { "type": "string", "maxLength": 512 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"], "maxLength": 32 },
+        "rejectionReason": { "type": "string", "maxLength": 500 },
+        "internalNotes": { "type": "string", "maxLength": 500 },
+        "reviewedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orderId", "orderNo", "userId", "paymentMethod", "receivingAccountId", "senderAccountNumber", "transactionId", "amountPaid", "status", "createdAt", "updatedAt"]
+    },
+    "PaymentAccount": {
+      "title": "PaymentAccount",
+      "description": "Configured receiving payment account supporting one or more methods",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "holderName": { "type": "string", "maxLength": 120 },
+        "accountNumber": { "type": "string", "maxLength": 64 },
+        "accountType": { "type": "string", "maxLength": 64 },
+        "supportedMethods": { "type": "array" },
+        "bankName": { "type": "string", "maxLength": 120 },
+        "branchName": { "type": "string", "maxLength": 120 },
+        "routingNumber": { "type": "string", "maxLength": 64 },
+        "instructions": { "type": "string", "maxLength": 500 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "holderName", "accountNumber", "accountType", "supportedMethods", "instructions", "active", "createdAt", "updatedAt"]
+    },
+    "Voucher": {
+      "title": "Voucher",
+      "description": "Access voucher or Discount promotional voucher",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "code": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "voucherType": { "type": "string", "enum": ["access", "discount"], "maxLength": 32 },
+        "accessScope": { "type": "string", "enum": ["class", "full"], "maxLength": 32 },
+        "classId": { "type": "string", "maxLength": 128 },
+        "durationMonths": { "type": "number" },
+        "discountType": { "type": "string", "enum": ["percentage", "fixed"], "maxLength": 32 },
+        "discountValue": { "type": "number" },
+        "maxDiscountAmount": { "type": "number" },
+        "minOrderAmount": { "type": "number" },
+        "maxRedemptions": { "type": "number" },
+        "maxPerUser": { "type": "number" },
+        "currentUsage": { "type": "number" },
+        "startDate": { "type": "string", "maxLength": 64 },
+        "expiryDate": { "type": "string", "maxLength": 64 },
+        "active": { "type": "boolean" },
+        "allowedEmail": { "type": "string", "maxLength": 256 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "code", "voucherType", "accessScope", "maxRedemptions", "maxPerUser", "currentUsage", "startDate", "expiryDate", "active", "createdAt", "updatedAt"]
+    },
+    "VoucherRedemption": {
+      "title": "VoucherRedemption",
+      "description": "History of a user redeeming an access or discount voucher",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "voucherId": { "type": "string", "maxLength": 128 },
+        "voucherCode": { "type": "string", "maxLength": 64 },
+        "voucherType": { "type": "string", "enum": ["access", "discount"], "maxLength": 32 },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userEmail": { "type": "string", "maxLength": 256 },
+        "orderId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "voucherId", "voucherCode", "voucherType", "userId", "createdAt"]
+    },
+    "ExamSession": {
+      "title": "ExamSession",
+      "description": "Active or completed student examination session",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "classId": { "type": "string", "maxLength": 128 },
+        "subjectId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 200 },
+        "mode": { "type": "string", "enum": ["practice", "exam"], "maxLength": 32 },
+        "durationMinutes": { "type": "number" },
+        "questionIds": { "type": "array" },
+        "status": { "type": "string", "enum": ["in_progress", "submitted"], "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "classId", "subjectId", "title", "mode", "durationMinutes", "questionIds", "status", "createdAt", "updatedAt"]
+    },
+    "ExamAttempt": {
+      "title": "ExamAttempt",
+      "description": "Finalized examination result and analytics summary",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sessionId": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "classId": { "type": "string", "maxLength": 128 },
+        "subjectId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 200 },
+        "mode": { "type": "string", "enum": ["practice", "exam"], "maxLength": 32 },
+        "totalQuestions": { "type": "number" },
+        "correctCount": { "type": "number" },
+        "incorrectCount": { "type": "number" },
+        "unansweredCount": { "type": "number" },
+        "score": { "type": "number" },
+        "maxScore": { "type": "number" },
+        "accuracyPercentage": { "type": "number" },
+        "timeSpentSeconds": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "sessionId", "userId", "classId", "subjectId", "title", "mode", "totalQuestions", "correctCount", "incorrectCount", "unansweredCount", "score", "maxScore", "accuracyPercentage", "timeSpentSeconds", "createdAt"]
+    },
+    "ExamAnswer": {
+      "title": "ExamAnswer",
+      "description": "Individual question answer record inside an exam attempt",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "attemptId": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "questionId": { "type": "string", "maxLength": 128 },
+        "selectedIndex": { "type": "number" },
+        "correctIndex": { "type": "number" },
+        "isCorrect": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "attemptId", "userId", "questionId", "selectedIndex", "correctIndex", "isCorrect", "createdAt"]
+    },
+    "FavouriteQuestion": {
+      "title": "FavouriteQuestion",
+      "description": "User bookmarked favourite question with personal note",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "questionId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "classId": { "type": "string", "maxLength": 128 },
+        "subjectId": { "type": "string", "maxLength": 128 },
+        "chapterId": { "type": "string", "maxLength": 128 },
+        "difficulty": { "type": "string", "maxLength": 32 },
+        "personalNote": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "questionId", "classId", "subjectId", "chapterId", "difficulty", "createdAt", "updatedAt"]
+    },
+    "UserQuestionHistory": {
+      "title": "UserQuestionHistory",
+      "description": "Tracks user's historical wrong answers and mastery status per question",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "questionId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "classId": { "type": "string", "maxLength": 128 },
+        "subjectId": { "type": "string", "maxLength": 128 },
+        "chapterId": { "type": "string", "maxLength": 128 },
+        "lastSelectedIndex": { "type": "number" },
+        "correctIndex": { "type": "number" },
+        "wrongAttempts": { "type": "number" },
+        "correctAttempts": { "type": "number" },
+        "mastered": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "questionId", "classId", "subjectId", "chapterId", "lastSelectedIndex", "correctIndex", "wrongAttempts", "correctAttempts", "mastered", "createdAt", "updatedAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Global, class-specific, or subscription-specific platform announcement",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "targetScope": { "type": "string", "enum": ["global", "class", "subscription", "user"], "maxLength": 32 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "displayType": { "type": "string", "enum": ["banner", "modal", "notification"], "maxLength": 32 },
+        "important": { "type": "boolean" },
+        "active": { "type": "boolean" },
+        "startTime": { "type": "string", "maxLength": 64 },
+        "expiryTime": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "description", "targetScope", "displayType", "important", "active", "createdAt", "updatedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "In-app user notification for payments, subscriptions, vouchers, or announcements",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 160 },
+        "message": { "type": "string", "maxLength": 1000 },
+        "category": { "type": "string", "enum": ["payment", "subscription", "voucher", "announcement", "policy", "system"], "maxLength": 32 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "title", "message", "category", "read", "createdAt", "updatedAt"]
+    },
+    "EmailLog": {
+      "title": "EmailLog",
+      "description": "Sent individual or bulk email log entry",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recipientGroup": { "type": "string", "maxLength": 120 },
+        "recipientEmail": { "type": "string", "maxLength": 256 },
+        "subject": { "type": "string", "maxLength": 256 },
+        "body": { "type": "string", "maxLength": 4000 },
+        "status": { "type": "string", "enum": ["sent", "queued", "failed"], "maxLength": 32 },
+        "sentBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "recipientGroup", "recipientEmail", "subject", "body", "status", "sentBy", "createdAt"]
+    },
+    "EmailTemplate": {
+      "title": "EmailTemplate",
+      "description": "Reusable transactional or bulk email template",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 120 },
+        "subject": { "type": "string", "maxLength": 256 },
+        "body": { "type": "string", "maxLength": 4000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "subject", "body", "createdAt", "updatedAt"]
+    },
+    "SystemSetting": {
+      "title": "SystemSetting",
+      "description": "Platform configuration, maintenance mode, and exam mode settings",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "platformName": { "type": "string", "maxLength": 120 },
+        "supportEmail": { "type": "string", "maxLength": 256 },
+        "maintenanceMode": { "type": "boolean" },
+        "maintenanceMessage": { "type": "string", "maxLength": 500 },
+        "maintenanceEta": { "type": "string", "maxLength": 120 },
+        "practiceModeEnabled": { "type": "boolean" },
+        "examModeEnabled": { "type": "boolean" },
+        "cacheVersion": { "type": "number" },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "platformName", "supportEmail", "maintenanceMode", "maintenanceMessage", "practiceModeEnabled", "examModeEnabled", "cacheVersion", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Tamper-resistant administrative audit record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorId": { "type": "string", "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 256 },
+        "action": { "type": "string", "maxLength": 120 },
+        "target": { "type": "string", "maxLength": 256 },
+        "details": { "type": "string", "maxLength": 2000 },
+        "ipMetadata": { "type": "string", "maxLength": 256 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "actorId", "actorEmail", "action", "target", "details", "createdAt"]
+    },
+    "BackupRecord": {
+      "title": "BackupRecord",
+      "description": "Metadata snapshot for manual or pre-restore platform backups",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "label": { "type": "string", "maxLength": 160 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdByEmail": { "type": "string", "maxLength": 256 },
+        "sizeBytes": { "type": "number" },
+        "collectionsIncluded": { "type": "array" },
+        "payloadJson": { "type": "string", "maxLength": 500000 },
+        "status": { "type": "string", "enum": ["verified", "restored"], "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "label", "createdBy", "sizeBytes", "collectionsIncluded", "payloadJson", "status", "createdAt"]
+    },
+    "PolicyVersion": {
+      "title": "PolicyVersion",
+      "description": "Editable Terms and Conditions and Privacy Policy document version",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "version": { "type": "string", "maxLength": 32 },
+        "termsContent": { "type": "string", "maxLength": 20000 },
+        "privacyContent": { "type": "string", "maxLength": 20000 },
+        "requireReacceptance": { "type": "boolean" },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "version", "termsContent", "privacyContent", "requireReacceptance", "createdAt", "updatedAt"]
+    },
+    "PolicyAcceptance": {
+      "title": "PolicyAcceptance",
+      "description": "User acceptance timestamp and version for Terms and Privacy Policy",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userEmail": { "type": "string", "maxLength": 256 },
+        "policyVersion": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "policyVersion", "createdAt", "updatedAt"]
+    },
+    "PaymentAttachment": {
+      "title": "PaymentAttachment",
+      "description": "Fallback verified receipt or media attachment when Cloud Storage bucket is unavailable",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "folder": { "type": "string", "enum": ["receipts", "questions", "avatars"], "maxLength": 32 },
+        "contentType": { "type": "string", "enum": ["image/png", "image/jpeg", "image/webp", "application/pdf"], "maxLength": 64 },
+        "dataUrl": { "type": "string", "maxLength": 750000 },
+        "sizeBytes": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "folder", "contentType", "dataUrl", "sizeBytes", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": "User", "description": "Registered user profiles" },
+    "/user_roles/{userId}": { "schema": "UserRole", "description": "Hierarchical role assignments" },
+    "/admin_permissions/{userId}": { "schema": "AdminPermission", "description": "Granular admin permission matrices" },
+    "/classes/{classId}": { "schema": "AcademicClass", "description": "Academic classes 1-12, SSC, HSC, Free Exam" },
+    "/subjects/{subjectId}": { "schema": "Subject", "description": "Academic subjects per class" },
+    "/chapters/{chapterId}": { "schema": "Chapter", "description": "Subject chapters" },
+    "/questions/{questionId}": { "schema": "Question", "description": "MCQ question bank items" },
+    "/question_imports/{importId}": { "schema": "QuestionImport", "description": "JSON and AI import history logs" },
+    "/question_reports/{reportId}": { "schema": "QuestionReport", "description": "Student reported questions and corrections" },
+    "/subscription_plans/{planId}": { "schema": "SubscriptionPlan", "description": "Subscription pricing plans" },
+    "/subscriptions/{subId}": { "schema": "Subscription", "description": "User subscription records" },
+    "/orders/{orderId}": { "schema": "Order", "description": "Subscription purchase orders" },
+    "/payments/{paymentId}": { "schema": "Payment", "description": "Manual payment verification submissions" },
+    "/payment_accounts/{accountId}": { "schema": "PaymentAccount", "description": "Receiving payment accounts" },
+    "/vouchers/{voucherId}": { "schema": "Voucher", "description": "Access and discount vouchers" },
+    "/voucher_redemptions/{redemptionId}": { "schema": "VoucherRedemption", "description": "Voucher redemption records" },
+    "/exam_sessions/{sessionId}": { "schema": "ExamSession", "description": "Active and completed exam sessions" },
+    "/exam_attempts/{attemptId}": { "schema": "ExamAttempt", "description": "Finalized exam result attempts" },
+    "/exam_answers/{answerId}": { "schema": "ExamAnswer", "description": "Individual question answer records" },
+    "/favourites/{favId}": { "schema": "FavouriteQuestion", "description": "Student favourite questions" },
+    "/user_question_history/{historyId}": { "schema": "UserQuestionHistory", "description": "Previous wrong questions and mastery history" },
+    "/announcements/{annId}": { "schema": "Announcement", "description": "Platform announcements" },
+    "/notifications/{notifId}": { "schema": "Notification", "description": "User notifications" },
+    "/email_logs/{emailId}": { "schema": "EmailLog", "description": "Sent email logs" },
+    "/email_templates/{templateId}": { "schema": "EmailTemplate", "description": "Email templates" },
+    "/system_settings/{settingId}": { "schema": "SystemSetting", "description": "Editable platform and maintenance settings" },
+    "/audit_logs/{logId}": { "schema": "AuditLog", "description": "Administrative audit logs" },
+    "/backups/{backupId}": { "schema": "BackupRecord", "description": "Platform backup snapshots" },
+    "/policy_versions/{versionId}": { "schema": "PolicyVersion", "description": "Terms and Privacy Policy versions" },
+    "/policy_acceptances/{acceptId}": { "schema": "PolicyAcceptance", "description": "User policy acceptance records" },
+    "/payment_attachments/{attachmentId}": { "schema": "PaymentAttachment", "description": "Verified payment receipt and media attachments" }
+  }
+}

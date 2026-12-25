@@ -1,0 +1,6 @@
+{
+  "name": "ApexMCQ Academy — Class 1–12, SSC & HSC Examination Platform",
+  "description": "Production-grade MCQ examination, adaptive practice, subscription & payment management, AI question importer, and Root/Admin console for Classes 1–12, SSC, HSC, and Free Exams.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

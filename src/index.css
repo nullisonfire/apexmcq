@@ -1,0 +1,266 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: 'Plus Jakarta Sans', 'Hind Siliguri', system-ui, -apple-system, sans-serif;
+  --font-sans: 'DM Sans', 'Hind Siliguri', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  /* Core Neutral Palette (60-30-10 Discipline) */
+  --bg-canvas: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f1f5f9;
+  --bg-elevated: #ffffff;
+  --border-hairline: #e2e8f0;
+  --border-strong: #cbd5e1;
+
+  /* Ink Hierarchy */
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+
+  /* Three Distinct, Harmonious Product Identities */
+  --accent-student: #0369a1;
+  --accent-student-hover: #075985;
+  --accent-student-soft: #e0f2fe;
+
+  --accent-admin: #4338ca;
+  --accent-admin-hover: #3730a3;
+  --accent-admin-soft: #eef2ff;
+
+  --accent-root: #b45309;
+  --accent-root-hover: #92400e;
+  --accent-root-soft: #fef3c7;
+
+  /* Lightweight Compositor-Only Motion Tokens */
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --dur-micro: 120ms;
+  --dur-fast: 180ms;
+  --dur-page: 220ms;
+}
+
+.dark {
+  --bg-canvas: #090e1a;
+  --bg-surface: #0f172a;
+  --bg-subtle: #162033;
+  --bg-elevated: #111c32;
+  --border-hairline: #1e293b;
+  --border-strong: #334155;
+
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+
+  --accent-student: #38bdf8;
+  --accent-student-hover: #0ea5e9;
+  --accent-student-soft: rgba(14, 165, 233, 0.14);
+
+  --accent-admin: #818cf8;
+  --accent-admin-hover: #6366f1;
+  --accent-admin-soft: rgba(99, 102, 241, 0.14);
+
+  --accent-root: #f59e0b;
+  --accent-root-hover: #d97706;
+  --accent-root-soft: rgba(245, 158, 11, 0.15);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+  }
+
+  .font-mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Accessible WCAG 2.2 AA Keyboard Focus Ring */
+  :where(button, a, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--accent-student);
+    outline-offset: 2px;
+  }
+
+  [data-console="admin"] :where(button, a, input, select, textarea, [tabindex]):focus-visible {
+    outline-color: var(--accent-admin);
+  }
+
+  [data-console="root"] :where(button, a, input, select, textarea, [tabindex]):focus-visible {
+    outline-color: var(--accent-root);
+  }
+}
+
+/* Mathematical & Bengali Academic Reading Legibility */
+.math-readable {
+  overflow-wrap: anywhere;
+  word-break: normal;
+  line-height: 1.65;
+  font-feature-settings: "kern" 1, "liga" 1;
+}
+
+.math-readable sup,
+.math-readable sub {
+  font-size: 0.72em;
+  line-height: 0;
+  position: relative;
+  vertical-align: baseline;
+}
+
+.math-readable sup {
+  top: -0.42em;
+}
+
+.math-readable sub {
+  bottom: -0.22em;
+}
+
+/* Safe-Area & Touch Utilities */
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.touch-target {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* Compositor-Only Lightweight Keyframes (transform + opacity only) */
+@keyframes ui-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ui-fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ui-sheet-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ui-drawer-left {
+  from {
+    opacity: 0;
+    transform: translate3d(-20px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ui-toast-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-fade-in {
+  animation: ui-fade-in var(--dur-fast) var(--ease-standard) both;
+}
+
+.animate-fade-up {
+  animation: ui-fade-up var(--dur-page) var(--ease-out-expo) both;
+}
+
+.animate-sheet-up {
+  animation: ui-sheet-up var(--dur-page) var(--ease-out-expo) both;
+}
+
+.animate-drawer-left {
+  animation: ui-drawer-left var(--dur-fast) var(--ease-out-expo) both;
+}
+
+.animate-toast-in {
+  animation: ui-toast-in var(--dur-fast) var(--ease-out-expo) both;
+}
+
+/* Subtle Tactile Press Feedback (Compositor-Only) */
+.press-subtle {
+  transition: transform var(--dur-micro) var(--ease-standard),
+    background-color var(--dur-micro) var(--ease-standard),
+    border-color var(--dur-micro) var(--ease-standard),
+    color var(--dur-micro) var(--ease-standard);
+}
+
+.press-subtle:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+/* Reduced Motion & Low-End Device Overrides */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-fade-in,
+  .animate-fade-up,
+  .animate-sheet-up,
+  .animate-drawer-left,
+  .animate-toast-in {
+    animation: none !important;
+  }
+
+  .press-subtle {
+    transition: none !important;
+  }
+
+  .press-subtle:active:not(:disabled) {
+    transform: none !important;
+  }
+}
+
+[data-motion="reduced"] .animate-fade-in,
+[data-motion="reduced"] .animate-fade-up,
+[data-motion="reduced"] .animate-sheet-up,
+[data-motion="reduced"] .animate-drawer-left,
+[data-motion="reduced"] .animate-toast-in {
+  animation: none !important;
+}
+
+[data-motion="reduced"] .press-subtle:active:not(:disabled) {
+  transform: none !important;
+}
