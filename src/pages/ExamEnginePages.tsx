@@ -1483,7 +1483,7 @@ export function ExamResultsPage({ attemptId }: { attemptId: string }) {
                     })}
                   </div>
                   <p className="mt-3.5 pt-3 border-t border-[var(--border-hairline)] text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                    <span className="font-semibold text-slate-900 dark:text-slate-100"><L>Explanation:</L> /span>
+                    <span className="font-semibold text-slate-900 dark:text-slate-100"><L>Explanation:</L></span>
                     <MathText text={r.explanation} />
                   </p>
                 </div>
