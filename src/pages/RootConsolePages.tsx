@@ -823,6 +823,8 @@ function RootAdminsSection({
 }: {
   onConfigurePermissions: (uid: string) => void;
 }) {
+  const language = useAppLanguage();
+  const t = (value: string) => translateUiText(value, language);
   const {
     adminUsers,
     adminUserRoles,
