@@ -40,7 +40,8 @@ export type PermissionKey =
   | 'manage_backups'
   | 'restore_backups'
   | 'edit_policies'
-  | 'manage_security';
+  | 'manage_security'
+  | 'manage_support';
 
 export interface PermissionMeta {
   key: PermissionKey;
