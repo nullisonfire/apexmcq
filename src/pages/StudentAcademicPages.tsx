@@ -146,7 +146,7 @@ export function StudentDashboardPage() {
       actions={
         <Button size="sm" onClick={() => navigate('/exam/setup')}>
           <Play className="w-3.5 h-3.5" />
-          <span className="hidden sm:inline"><L>New Exam</L>/span>
+          <span className="hidden sm:inline"><L>New Exam</L></span>
         </Button>
       }
     >
@@ -205,19 +205,19 @@ export function StudentDashboardPage() {
           {/* Unified 4-metric KPI strip with crisp hairline dividers */}
           <div className="grid grid-cols-2 lg:grid-cols-4 border-t border-[var(--border-hairline)] bg-slate-50/60 dark:bg-slate-950/40 divide-y sm:divide-y-0 divide-x-0 sm:divide-x divide-[var(--border-hairline)]">
             <div className="p-4 sm:px-6">
-              <p className="text-xs text-slate-500 dark:text-slate-400"><L>Exams Completed</L>/p>
+              <p className="text-xs text-slate-500 dark:text-slate-400"><L>Exams Completed</L></p>
               <p className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100 mt-1">
                 {attempts.length}
               </p>
             </div>
             <div className="p-4 sm:px-6 border-l border-[var(--border-hairline)] sm:border-l">
-              <p className="text-xs text-slate-500 dark:text-slate-400"><L>Questions Answered</L>/p>
+              <p className="text-xs text-slate-500 dark:text-slate-400"><L>Questions Answered</L></p>
               <p className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100 mt-1">
                 {totalAttemptedQuestions}
               </p>
             </div>
             <div className="p-4 sm:px-6">
-              <p className="text-xs text-slate-500 dark:text-slate-400"><L>Correct / Wrong</L>/p>
+              <p className="text-xs text-slate-500 dark:text-slate-400"><L>Correct / Wrong</L></p>
               <p className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100 mt-1">
                 <span className="text-emerald-700 dark:text-emerald-400">{totalCorrect}</span>
                 <span className="text-slate-400 mx-1">/</span>
@@ -225,7 +225,7 @@ export function StudentDashboardPage() {
               </p>
             </div>
             <div className="p-4 sm:px-6 border-l border-[var(--border-hairline)] sm:border-l">
-              <p className="text-xs text-slate-500 dark:text-slate-400"><L>Study Streak</L>/p>
+              <p className="text-xs text-slate-500 dark:text-slate-400"><L>Study Streak</L></p>
               <p className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100 mt-1">
                 {profile?.studyStreak ?? 1}d
               </p>
@@ -293,19 +293,19 @@ export function StudentDashboardPage() {
                   <p className="font-mono tabular-nums text-base font-bold text-slate-900 dark:text-slate-100">
                     {accessibleClasses.length}/{classes.length}
                   </p>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5"><L>Classes</L>/p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5"><L>Classes</L></p>
                 </div>
                 <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-950/60">
                   <p className="font-mono tabular-nums text-base font-bold text-slate-900 dark:text-slate-100">
                     {favourites.length}
                   </p>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5"><L>Saved</L>/p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5"><L>Saved</L></p>
                 </div>
                 <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-950/60">
                   <p className="font-mono tabular-nums text-base font-bold text-amber-700 dark:text-amber-400">
                     {unmasteredWrongCount}
                   </p>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5"><L>To Review</L>/p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5"><L>To Review</L></p>
                 </div>
               </div>
             </div>
@@ -341,7 +341,7 @@ export function StudentDashboardPage() {
               <div className="rounded-xl bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200/80 dark:border-amber-900/50 p-3.5 space-y-2.5">
                 <div className="flex items-center gap-2 text-xs font-semibold text-amber-900 dark:text-amber-300">
                   <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                  <span><L>Subjects Needing Focus</L>/span>
+                  <span><L>Subjects Needing Focus</L></span>
                 </div>
                 {weakSubjects.map((ws) => (
                   <div key={ws.subjectId} className="flex items-center justify-between gap-3 text-xs">
@@ -363,8 +363,8 @@ export function StudentDashboardPage() {
             <div className="divide-y divide-[var(--border-hairline)]">
               <div className="py-3 first:pt-0 flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-slate-900 dark:text-slate-100"><L>Free Exam Diagnostic</L>/p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400"><L>Open STEM, Bangla & English MCQs</L>/p>
+                  <p className="text-sm font-semibold text-slate-900 dark:text-slate-100"><L>Free Exam Diagnostic</L></p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400"><L>Open STEM, Bangla & English MCQs</L></p>
                 </div>
                 <Button size="sm" onClick={() => navigate('/classes/free-exam')}>
                   Practice
@@ -381,14 +381,14 @@ export function StudentDashboardPage() {
                 </div>
                 <Button size="sm" variant="secondary" onClick={() => navigate('/wrong-questions')}>
                   <RotateCcw className="w-3.5 h-3.5" />
-                  <span><L>Review</L>/span>
+                  <span><L>Review</L></span>
                 </Button>
               </div>
               {recentChapters.length > 0
                 ? recentChapters.slice(0, 2).map((rc) => (
                     <div key={rc.id} className="py-3 last:pb-0 flex items-center justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="text-xs text-slate-500 dark:text-slate-400"><L>Recently Studied</L>/p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400"><L>Recently Studied</L></p>
                         <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
                           {rc.name}
                         </p>
@@ -560,7 +560,7 @@ export function ClassesPage() {
               <div className="mt-5 pt-4 border-t border-[var(--border-hairline)]">
                 {access.granted ? (
                   <Button fullWidth size="sm" onClick={() => navigate(`/classes/${cls.id}`)}>
-                    <span><L>Open Subjects</L>/span>
+                    <span><L>Open Subjects</L></span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Button>
                 ) : (
@@ -622,7 +622,7 @@ export function ClassDetailPage({ classId }: { classId: string }) {
     <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-2xl p-6 sm:p-8 max-w-2xl">
       <div className="flex items-center gap-2 text-amber-700 dark:text-amber-400 text-sm font-semibold mb-2">
         <Lock className="w-4 h-4" />
-        <span><L>Paid Class Access Required</L>/span>
+        <span><L>Paid Class Access Required</L></span>
       </div>
       <h2 className="text-xl font-bold font-display text-slate-900 dark:text-slate-100">
         Unlock {cls.name}
@@ -707,7 +707,7 @@ export function ClassDetailPage({ classId }: { classId: string }) {
                   onClick={() => navigate(`/subjects/${sub.id}/chapters`)}
                   className="mt-5"
                 >
-                  <span><L>Select Chapters & Exam</L>/span>
+                  <span><L>Select Chapters & Exam</L></span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Button>
               </div>
@@ -812,7 +812,7 @@ export function SubjectChaptersPage({ subjectId }: { subjectId: string }) {
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <Button size="sm" onClick={() => launchSetup([], `${subject.name} — All Chapters`)}>
             <Play className="w-3.5 h-3.5" />
-            <span><L>All Chapters Exam</L>/span>
+            <span><L>All Chapters Exam</L></span>
           </Button>
           {selectedChapterIds.length > 0 && (
             <Button
@@ -869,7 +869,7 @@ export function SubjectChaptersPage({ subjectId }: { subjectId: string }) {
                 className="shrink-0 w-full sm:w-auto"
               >
                 <CheckCircle2 className="w-3.5 h-3.5 text-sky-700 dark:text-sky-400" />
-                <span><L>Chapter Exam</L>/span>
+                <span><L>Chapter Exam</L></span>
               </Button>
             </div>
           );
