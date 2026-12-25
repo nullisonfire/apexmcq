@@ -10,4 +10,4 @@ bucket_name = "porikkha-ghor-support"
 FIREBASE_PROJECT_ID = "hale-pivot-z83d0"
 FIRESTORE_DATABASE_ID = "ai-studio-87746fa6-9796-4df3-a89e-98ba0c5b9d1b"
 # Replace with your deployed app origins, comma-separated. Do not use *.
-ALLOWED_ORIGINS = "http://localhost:3000,http://127.0.0.1:3000"
+ALLOWED_ORIGINS = "http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173,https://apexmcq.ai.studio,https://apexmcq-117221029441.asia-east1.run.app"
