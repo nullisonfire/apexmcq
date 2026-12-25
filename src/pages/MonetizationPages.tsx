@@ -328,79 +328,41 @@ export function OrderPaymentPage({ orderNo }: { orderNo: string }) {
       notify('error', 'Enter a voucher code first.');
       return;
     }
-    const plan = plans.find((item) => item.id === loadedOrder.planId);
-    if (!plan) {
-      notify('error', 'The original subscription plan could not be found. Please contact support.');
-      return;
-    }
 
     setApplyingVoucher(true);
     try {
-      const vouchers = await fetchCollection<VoucherRecord>(
-        'vouchers',
-        [['code', '==', cleanCode], ['active', '==', true]],
-        1
-      );
-      const voucher = vouchers[0];
-      if (!voucher) throw new Error('This voucher code was not found.');
-
-      const redemptions = await fetchCollection<VoucherRedemption>('voucher_redemptions', [
-        ['userId', '==', firebaseUser.uid],
-      ]);
-      const userRedemptionCount = redemptions.filter((item) => item.voucherId === voucher.id).length;
-
-      const headers = await getAuthHeaders('POST', '/api/orders/calculate');
-      const response = await fetch('/api/orders/calculate', {
+      const headers = await getAuthHeaders('POST', '/api/orders/apply-voucher');
+      const response = await fetch('/api/orders/apply-voucher', {
         method: 'POST',
         headers,
-        body: JSON.stringify({
-          planId: plan.id,
-          planPrice: plan.price,
-          promotionalPrice: plan.promotionalPrice,
-          accessScope: plan.accessScope,
-          classId: plan.classId,
-          voucher,
-          userRedemptionCount,
-        }),
+        body: JSON.stringify({ orderId: loadedOrder.id, voucherCode: cleanCode }),
       });
       const result = (await response.json()) as {
         originalPrice?: number;
         discountAmount?: number;
         finalAmount?: number;
-        voucherError?: string;
+        voucherCode?: string;
         error?: string;
       };
-      if (!response.ok) throw new Error(result.error || 'Could not calculate the voucher discount.');
-      if (result.voucherError) throw new Error(result.voucherError);
+      if (!response.ok) throw new Error(result.error || 'Could not apply the voucher.');
       if (
         typeof result.originalPrice !== 'number' ||
         typeof result.discountAmount !== 'number' ||
-        typeof result.finalAmount !== 'number'
+        typeof result.finalAmount !== 'number' ||
+        typeof result.voucherCode !== 'string'
       ) {
-        throw new Error('The server returned an invalid voucher calculation.');
+        throw new Error('The server returned an invalid voucher result.');
       }
 
-      const updatedOrder: OrderRecord = {
+      setLoadedOrder({
         ...loadedOrder,
         originalPrice: result.originalPrice,
         discountAmount: result.discountAmount,
         finalAmount: result.finalAmount,
-        voucherCode: voucher.code,
-      };
-      await saveEntityDoc(
-        'orders',
-        loadedOrder.id,
-        {
-          originalPrice: result.originalPrice,
-          discountAmount: result.discountAmount,
-          finalAmount: result.finalAmount,
-          voucherCode: voucher.code,
-        },
-        false
-      );
-      setLoadedOrder(updatedOrder);
+        voucherCode: result.voucherCode,
+      });
       await refreshAllData();
-      notify('success', `Voucher ${voucher.code} applied. New payable amount: ৳${result.finalAmount}.`);
+      notify('success', `Voucher ${result.voucherCode} applied. New payable amount: ৳${result.finalAmount}.`);
     } catch (error) {
       notify('error', error instanceof Error ? error.message : 'Could not apply voucher.');
     } finally {
