@@ -439,7 +439,7 @@ export function OrderPaymentPage({ orderNo }: { orderNo: string }) {
               </div>
 
               <div className="pt-3 border-t border-slate-200 dark:border-slate-800 text-xs">
-                <span className="text-slate-500"><L>Current Order Status:</L> /span>
+                <span className="text-slate-500"><L>Current Order Status:</L></span>
                 <span className="font-mono font-semibold uppercase text-slate-900 dark:text-slate-100">
                   {loadedOrder.status.replace('_', ' ')}
                 </span>
