@@ -1359,7 +1359,7 @@ function RootPermissionsMatrixSection({
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 className="text-sm font-bold font-display"><L>Granular 28-Permission Matrix</L></h2>
+            <h2 className="text-sm font-bold font-display"><L>Granular Permission Matrix</L></h2>
             <p className="text-xs text-slate-500 mt-0.5">
               Changes take effect immediately: disabled capabilities hide Admin UI controls and block operations.
             </p>
