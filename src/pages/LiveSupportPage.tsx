@@ -4,7 +4,7 @@ import {
   setDoc, updateDoc, where,
 } from 'firebase/firestore';
 import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
-import { ArrowLeft, FileText, Headphones, ImagePlus, MessageCircle, Mic, Paperclip, Send, Square, Video, X } from 'lucide-react';
+import { ArrowLeft, FileText, Headphones, MessageCircle, Mic, Paperclip, Send, Square, X } from 'lucide-react';
 import { db, storage } from '../lib/firebase';
 import { usePlatform } from '../context/PlatformContext';
 import { StudentShell } from '../components/AppShells';
@@ -202,7 +202,7 @@ export function LiveSupportPage() {
           {pendingFile && <div className="mb-2 flex items-center justify-between rounded-xl bg-blue-50 px-3 py-2 text-xs text-blue-800 dark:bg-blue-950/40 dark:text-blue-200"><span className="truncate">{pendingFile.name} · {(pendingFile.size/1024/1024).toFixed(2)} MB</span><button onClick={() => setPendingFile(null)} aria-label="Remove attachment"><X size={16}/></button></div>}
           {error && <p className="mb-2 text-xs text-rose-600">{error}</p>}
           <div className="flex items-end gap-2">
-            <input ref={fileInputRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm,video/quicktime,audio/mpeg,audio/mp4,audio/webm,audio/ogg,audio/wav,application/pdf,application/zip,text/plain" className="hidden" onChange={(e) => chooseFile(e.target.files?.[0])}/>
+            <input ref={fileInputRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm,video/quicktime,audio/mpeg,audio/mp4,audio/webm,audio/ogg,audio/wav,application/pdf,application/zip,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/plain" className="hidden" onChange={(e) => chooseFile(e.target.files?.[0])}/>
             <button type="button" onClick={() => fileInputRef.current?.click()} className="rounded-xl border border-slate-200 p-2.5 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300" title="Attach a file"><Paperclip size={18}/></button>
             <button type="button" onClick={recording ? stopRecording : startRecording} className={`rounded-xl border p-2.5 ${recording ? 'border-rose-300 bg-rose-50 text-rose-600' : 'border-slate-200 text-slate-600 dark:border-slate-700 dark:text-slate-300'}`} title={recording ? 'Stop recording' : 'Record voice message'}>{recording ? <Square size={18}/> : <Mic size={18}/>}</button>
             <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={2} maxLength={5000} placeholder="Write your message…" className="max-h-36 min-h-11 flex-1 resize-y rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-blue-400 dark:border-slate-700 dark:bg-slate-800" onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void sendMessage(); }}}/>
