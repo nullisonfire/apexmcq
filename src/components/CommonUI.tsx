@@ -1,3 +1,4 @@
+import { LocalizedText as L } from './LocalizedText';
 import React, { Component, useEffect, useId, useState, type ErrorInfo, type ReactNode } from 'react';
 import { AlertTriangle, CheckCircle2, Info, Loader2, X, XCircle } from 'lucide-react';
 import { formatMathExpression } from '../utils/platformLogic';
@@ -28,10 +29,10 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, ErrorBound
           <div className="max-w-lg w-full bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-2xl p-7 shadow-xs">
             <div className="flex items-center gap-3 text-rose-600 dark:text-rose-400 mb-3">
               <AlertTriangle className="w-6 h-6 shrink-0" />
-              <h1 className="text-lg font-bold font-display">Something went wrong</h1>
+              <h1 className="text-lg font-bold font-display"><L>Something went wrong</L></h1>
             </div>
             <p className="text-sm text-slate-600 dark:text-slate-400 mb-4 leading-relaxed">
-              The application encountered an unexpected error. Your saved progress remains intact.
+              <L>The application encountered an unexpected error. Your saved progress remains intact.</L>
             </p>
             <pre className="text-xs font-mono bg-slate-100 dark:bg-slate-950 text-slate-700 dark:text-slate-300 p-3 rounded-lg overflow-x-auto mb-6 max-h-40">
               {this.state.errorMessage}
@@ -247,10 +248,10 @@ export function EmptyState({
         </div>
       )}
       <h3 className="text-base font-semibold font-display text-slate-900 dark:text-slate-100 mb-1.5">
-        {title}
+        <L>{title}</L>
       </h3>
       <p className="text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto leading-relaxed mb-5">
-        {description}
+        <L>{description}</L>
       </p>
       {actionLabel && onAction && (
         <button
@@ -258,7 +259,7 @@ export function EmptyState({
           onClick={onAction}
           className="min-h-[44px] sm:min-h-[40px] px-5 py-2 text-sm font-semibold rounded-lg bg-sky-700 hover:bg-sky-800 text-white transition-colors press-subtle cursor-pointer"
         >
-          {actionLabel}
+          <L>{actionLabel}</L>
         </button>
       )}
     </div>
@@ -293,7 +294,7 @@ export function PerformanceLineChart({
   if (points.length === 0) {
     return (
       <div className="h-48 flex items-center justify-center text-sm text-slate-500 dark:text-slate-400">
-        No data recorded yet.
+        <L>No data recorded yet.</L>
       </div>
     );
   }
