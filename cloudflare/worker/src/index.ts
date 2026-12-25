@@ -56,7 +56,7 @@ async function verifyFirebaseToken(token: string, projectId: string): Promise<{ 
   try {
     const [encodedHeader, encodedPayload, signature] = token.split('.');
     if (!encodedHeader || !encodedPayload || !signature) return null;
-    const decode = (value: string) => JSON.parse(atob(value.replace(/-/g, '+').replace(/_/g, '/'))) as Record<string, unknown>;
+    const decode = (value: string) => { const normalized = value.replace(/-/g, '+').replace(/_/g, '/'); return JSON.parse(atob(normalized + '='.repeat((4 - normalized.length % 4) % 4))) as Record<string, unknown>; };
     const header = decode(encodedHeader);
     const payload = decode(encodedPayload);
     if (header.alg !== 'RS256' || typeof header.kid !== 'string') return null;
@@ -67,12 +67,13 @@ async function verifyFirebaseToken(token: string, projectId: string): Promise<{ 
 
     const keyResponse = await fetch('https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com');
     if (!keyResponse.ok) return null;
-    const keys = await keyResponse.json() as Record<string, JsonWebKey>;
-    const jwk = keys[header.kid];
+    const keySet = await keyResponse.json() as { keys?: Array<JsonWebKey & { kid?: string }> };
+    const jwk = keySet.keys?.find((candidate) => candidate.kid === header.kid);
     if (!jwk) return null;
     const key = await crypto.subtle.importKey('jwk', jwk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
     const data = new TextEncoder().encode(`${encodedHeader}.${encodedPayload}`);
-    const sig = Uint8Array.from(atob(signature.replace(/-/g, '+').replace(/_/g, '/')), (char) => char.charCodeAt(0));
+    const normalizedSignature = signature.replace(/-/g, '+').replace(/_/g, '/');
+    const sig = Uint8Array.from(atob(normalizedSignature + '='.repeat((4 - normalizedSignature.length % 4) % 4)), (char) => char.charCodeAt(0));
     const valid = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, sig, data);
     return valid ? { uid: payload.sub } : null;
   } catch {
@@ -122,7 +123,10 @@ export default {
       if (!request.body) return response(request, env, { error: 'Empty upload.' }, 400);
       const filename = safeName(request.headers.get('X-File-Name') || 'attachment');
       try {
-        const object = await env.SUPPORT_FILES.put(key, request.body, {
+        const bytes = await request.arrayBuffer();
+        if (bytes.byteLength === 0) return response(request, env, { error: 'Empty upload.' }, 400);
+        if (bytes.byteLength > MAX_BYTES) return response(request, env, { error: 'Files must be 30 MB or smaller.' }, 413);
+        const object = await env.SUPPORT_FILES.put(key, bytes, {
           httpMetadata: { contentType, contentDisposition: `inline; filename="${filename}"` },
           customMetadata: { uploaderId: auth.uid, originalName: filename },
         });
