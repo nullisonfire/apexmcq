@@ -10,6 +10,7 @@ import {
   GraduationCap,
   Heart,
   History,
+  Headphones,
   LayoutDashboard,
   Languages,
   LogOut,
@@ -357,6 +358,7 @@ export function StudentShell({
     { label: 'Redeem Voucher', to: '/redeem-voucher', group: 'Access & Account', icon: Ticket },
     { label: 'Notifications', to: '/notifications', group: 'Access & Account', icon: Bell, count: unreadCount },
     { label: 'Security & Sessions', to: '/security', group: 'Access & Account', icon: Shield },
+    { label: 'Live Support', to: '/support', group: 'Access & Account', icon: Headphones },
     { label: 'Profile', to: '/profile', group: 'Access & Account', icon: User },
   ];
 
