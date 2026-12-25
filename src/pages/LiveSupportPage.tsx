@@ -37,6 +37,8 @@ function SupportMessageView({ message, mine }: { message: SupportMessage; mine: 
     let objectUrl = '';
     setMediaUrl('');
     if (!file?.url) return;
+    const workerBase = (import.meta.env.VITE_SUPPORT_FILES_URL as string | undefined)?.replace(/\\/+$/, '');
+    if (!workerBase || !file.url.startsWith(`${workerBase}/file/`)) { setMediaUrl(file.url); return; }
     void (async () => {
       try {
         const user = auth.currentUser;
@@ -44,8 +46,9 @@ function SupportMessageView({ message, mine }: { message: SupportMessage; mine: 
         const token = await user.getIdToken();
         const result = await fetch(file.url, { headers: { Authorization: `Bearer ${token}` } });
         if (!result.ok) throw new Error('Attachment could not be loaded.');
-        objectUrl = URL.createObjectURL(await result.blob());
-        if (active) setMediaUrl(objectUrl);
+        const createdUrl = URL.createObjectURL(await result.blob());
+        if (active) { objectUrl = createdUrl; setMediaUrl(createdUrl); }
+        else URL.revokeObjectURL(createdUrl);
       } catch (error) {
         console.warn('Support attachment load failed:', error);
       }
