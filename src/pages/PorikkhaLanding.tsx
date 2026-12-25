@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, BookOpen, BookOpenCheck, BrainCircuit, CheckCircle2, ChevronRight, GraduationCap, Languages, Menu, Moon, ShieldCheck, Sparkles, Sun, Target, Trophy, X, Zap } from 'lucide-react';
 import { usePlatform } from '../context/PlatformContext';
 
@@ -19,6 +19,7 @@ export function PorikkhaLandingPage() {
  const [language,setLanguage] = useState<Language>(() => { try { return localStorage.getItem('porikkha-language') === 'en' ? 'en' : 'bn'; } catch { return 'bn'; } });
  const [mobileOpen,setMobileOpen] = useState(false);
  const t = copy[language];
+ useEffect(() => { document.documentElement.lang = language; }, [language]);
  const activeClasses = useMemo(() => classes.filter(item => item.active),[classes]);
  const freeCount = questions.filter(item => item.accessScope === 'free').length;
  const activePlans = plans.filter(plan => plan.active).slice(0,3);
