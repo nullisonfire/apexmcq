@@ -337,3 +337,25 @@ body {
   body { background-attachment: initial; }
   :where(button, a, input, select, textarea) { transition: none !important; }
 }
+
+
+/* Extend the same component language to public, student, admin and root content. */
+#main-content .rounded-xl.border,
+#main-content .rounded-2xl.border,
+#main-content .rounded-3xl.border {
+  border-radius: var(--pg-card-radius);
+  border-color: var(--border-hairline);
+  box-shadow: var(--pg-card-shadow);
+}
+
+#main-content .bg-white {
+  background-color: var(--bg-surface);
+}
+
+#main-content .border {
+  border-color: var(--border-hairline);
+}
+
+#main-content :where(input, select, textarea) {
+  border-radius: 0.85rem;
+}
