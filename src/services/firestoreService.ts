@@ -602,7 +602,7 @@ export async function applyDiscountVoucherAtomic(params: {
     );
     if (!evaluation.valid) throw new Error(evaluation.error || 'Voucher cannot be applied.');
 
-    const redemptionId = `${voucher.id}_${user.uid}_${redemptionNumber}`;
+    const redemptionId = makeId('vred');
     if (redemptionId.length > 128 || usageId.length > 128) {
       throw new Error('Voucher identifiers are too long to redeem safely. Please contact support.');
     }
@@ -615,6 +615,7 @@ export async function applyDiscountVoucherAtomic(params: {
       voucherCode: voucher.code,
       voucherId: voucher.id,
       voucherRedemptionNumber: redemptionNumber,
+      voucherRedemptionId: redemptionId,
       updatedAt: now,
     });
     transaction.update(voucherRef, {
