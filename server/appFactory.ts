@@ -6,17 +6,15 @@ import { fileURLToPath } from 'node:url';
 import { GoogleGenAI, Type } from '@google/genai';
 import { getApp, getApps, initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
-import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 import nodemailer from 'nodemailer';
 import {
-  calculateVoucherDiscount,
   generateOrderNumber,
   gradeExamSubmission,
   selectExamQuestions,
   validateAccessVoucher,
 } from '../src/utils/platformLogic.ts';
 import { SEED_PLANS } from '../src/data/seedData.ts';
-import type { Question, SubscriptionScope, VoucherRecord } from '../src/types/platform.ts';
+import type { Question, VoucherRecord } from '../src/types/platform.ts';
 import { RateLimiterService } from './rateLimiter.ts';
 import {
   generateSecureId,
@@ -1492,102 +1490,7 @@ export function createApp(options: AppFactoryOptions = {}) {
   // FINANCIAL, ORDER, PAYMENT & VOUCHER SECURITY ENDPOINTS
   // ============================================================================
 
-  // Apply a discount voucher through the Admin SDK. Students must not write order totals directly.
-  app.post(
-    '/api/orders/apply-voucher',
-    applyRateLimit('financial'),
-    authenticate(),
-    async (req: AuthedRequest, res: Response) => {
-      const caller = req.caller!;
-      const body = (req.body || {}) as { orderId?: string; voucherCode?: string };
-      const orderId = String(body.orderId || '').trim();
-      const voucherCode = String(body.voucherCode || '').trim().toUpperCase();
-
-      if (!orderId || orderId.length > 128 || !/^[A-Z0-9_-]+$/.test(orderId)) {
-        return res.status(400).json({ error: 'A valid order ID is required.' });
-      }
-      if (!voucherCode || voucherCode.length > 64) {
-        return res.status(400).json({ error: 'Enter a valid voucher code.' });
-      }
-      if (!isFirebaseConfigValid) {
-        return res.status(503).json({ error: 'Firebase server configuration is unavailable.' });
-      }
-
-      try {
-        const db = firebaseConfig.firestoreDatabaseId
-          ? getFirestore(getApp(), firebaseConfig.firestoreDatabaseId)
-          : getFirestore(getApp());
-        const orderRef = db.collection('orders').doc(orderId);
-        const orderSnap = await orderRef.get();
-        if (!orderSnap.exists) return res.status(404).json({ error: 'Order not found.' });
-        const order = orderSnap.data()!;
-        if (order.userId !== caller.uid && caller.role !== 'admin' && caller.role !== 'root') {
-          return res.status(403).json({ error: 'You are not allowed to update this order.' });
-        }
-        if (order.status !== 'pending_payment') {
-          return res.status(409).json({ error: 'Voucher codes can only be applied before payment is submitted.' });
-        }
-
-        const voucherQuery = await db.collection('vouchers')
-          .where('code', '==', voucherCode)
-          .where('active', '==', true)
-          .limit(1)
-          .get();
-        if (voucherQuery.empty) return res.status(404).json({ error: 'This voucher code was not found or is inactive.' });
-        const voucherDoc = voucherQuery.docs[0];
-        const voucher = { ...voucherDoc.data(), id: voucherDoc.id } as VoucherRecord;
-
-        const redemptions = await db.collection('voucher_redemptions')
-          .where('userId', '==', caller.uid)
-          .where('voucherId', '==', voucher.id)
-          .get();
-        const evaluation = calculateVoucherDiscount(
-          voucher,
-          Number(order.originalPrice),
-          order.accessScope as SubscriptionScope,
-          typeof order.classId === 'string' ? order.classId : undefined,
-          redemptions.size,
-          caller.email
-        );
-        if (!evaluation.valid) return res.status(400).json({ error: evaluation.error || 'Voucher cannot be applied.' });
-
-        const result = await db.runTransaction(async (transaction) => {
-          const latestOrderSnap = await transaction.get(orderRef);
-          if (!latestOrderSnap.exists) throw new Error('Order not found.');
-          const latestOrder = latestOrderSnap.data()!;
-          if (latestOrder.userId !== caller.uid && caller.role !== 'admin' && caller.role !== 'root') {
-            throw new Error('You are not allowed to update this order.');
-          }
-          if (latestOrder.status !== 'pending_payment') {
-            throw new Error('Voucher codes can only be applied before payment is submitted.');
-          }
-          transaction.update(orderRef, {
-            originalPrice: Number(latestOrder.originalPrice),
-            discountAmount: evaluation.discountAmount,
-            finalAmount: evaluation.finalAmount,
-            voucherCode: voucher.code,
-            updatedAt: FieldValue.serverTimestamp(),
-          });
-          return {
-            originalPrice: Number(latestOrder.originalPrice),
-            discountAmount: evaluation.discountAmount,
-            finalAmount: evaluation.finalAmount,
-            voucherCode: voucher.code,
-          };
-        });
-
-        return res.json(result);
-      } catch (error) {
-        const message = error instanceof Error ? error.message : 'Could not apply voucher.';
-        console.error('Order voucher application failed:', message);
-        return res.status(500).json({
-          error: message.includes('credential') || message.includes('permission')
-            ? 'Server Firestore access is not configured. Check Firebase Admin credentials and database access.'
-            : message,
-        });
-      }
-    }
-  );
+  // Discount vouchers are now applied atomically by the authenticated Firestore client SDK.
 
   app.post(
     '/api/orders/calculate',
@@ -1599,10 +1502,6 @@ export function createApp(options: AppFactoryOptions = {}) {
         planId?: string;
         planPrice?: number;
         promotionalPrice?: number;
-        accessScope?: SubscriptionScope;
-        classId?: string;
-        voucher?: VoucherRecord | null;
-        userRedemptionCount?: number;
       };
 
       // Authoritative catalog check: if planId matches known plan, enforce server price — prevent ৳0 tampering!
@@ -1644,26 +1543,8 @@ export function createApp(options: AppFactoryOptions = {}) {
           ? authoritativePromo
           : authoritativePrice;
 
-      let discountAmount = 0;
-      let finalAmount = basePrice;
-      let voucherError: string | undefined;
-
-      if (body.voucher) {
-        const evaluation = calculateVoucherDiscount(
-          body.voucher,
-          basePrice,
-          body.accessScope || catalogPlan?.accessScope || 'class',
-          body.classId || catalogPlan?.classId,
-          Math.max(0, Number(body.userRedemptionCount) || 0),
-          caller.email
-        );
-        if (!evaluation.valid) {
-          voucherError = evaluation.error;
-        } else {
-          discountAmount = evaluation.discountAmount;
-          finalAmount = Math.max(0, evaluation.finalAmount);
-        }
-      }
+      const discountAmount = 0;
+      const finalAmount = basePrice;
 
       // Cryptographically unpredictable order number
       const randomHex = crypto.randomBytes(4).toString('hex').toUpperCase();
@@ -1675,7 +1556,6 @@ export function createApp(options: AppFactoryOptions = {}) {
         originalPrice: basePrice,
         discountAmount,
         finalAmount,
-        voucherError,
         orderSignature,
         calculatedAt: new Date().toISOString(),
       });
