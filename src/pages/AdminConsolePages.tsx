@@ -3303,10 +3303,12 @@ function AdminVouchersSection() {
   const [allowedEmail, setAllowedEmail] = useState('');
   const [maxRedemptions, setMaxRedemptions] = useState(50);
   const [batchCount, setBatchCount] = useState(1);
+  const [dateFieldsMigrationStarted, setDateFieldsMigrationStarted] = useState(false);
 
   // Migrate existing voucher documents to numeric date bounds enforced by Firestore rules.
   useEffect(() => {
-    if (!role || adminVouchers.length === 0) return;
+    if (!role || adminVouchers.length === 0 || dateFieldsMigrationStarted) return;
+    setDateFieldsMigrationStarted(true);
     const legacy = adminVouchers.filter((voucher) => {
       const item = voucher as VoucherRecord & { startAtMs?: number; expiryAtMs?: number };
       return typeof item.startAtMs !== 'number' || typeof item.expiryAtMs !== 'number';
@@ -3324,7 +3326,7 @@ function AdminVouchersSection() {
     }).catch((error) => {
       notify('error', error instanceof Error ? error.message : 'Could not update existing voucher date fields.');
     });
-  }, [role, adminVouchers, notify]);
+  }, [role, adminVouchers, notify, dateFieldsMigrationStarted]);
 
   const createVouchers = async (e: React.FormEvent) => {
     e.preventDefault();
