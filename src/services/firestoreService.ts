@@ -7,6 +7,7 @@ import {
   increment,
   limit,
   query,
+  runTransaction,
   serverTimestamp,
   setDoc,
   Timestamp,
@@ -18,7 +19,7 @@ import {
 } from 'firebase/firestore';
 import { auth, db, handleFirestoreError, OperationType } from '../lib/firebase';
 import { getSignedSecurityHeaders, validateUploadFile } from '../lib/deviceSecurity';
-import { isSubscriptionActive } from '../utils/platformLogic';
+import { calculateVoucherDiscount, isSubscriptionActive } from '../utils/platformLogic';
 import {
   SEED_ANNOUNCEMENTS,
   SEED_CHAPTERS,
@@ -518,6 +519,141 @@ export async function removeEntityDoc(colName: string, id: string): Promise<void
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, `${colName}/${id}`);
   }
+}
+
+export async function applyDiscountVoucherAtomic(params: {
+  orderId: string;
+  voucherCode: string;
+}): Promise<{
+  originalPrice: number;
+  discountAmount: number;
+  finalAmount: number;
+  voucherCode: string;
+  voucherId: string;
+  voucherRedemptionNumber: number;
+}> {
+  const user = auth.currentUser;
+  if (!user) throw new Error('Please sign in before applying a voucher.');
+  const cleanCode = params.voucherCode.trim().toUpperCase();
+  if (!cleanCode || cleanCode.length > 64) throw new Error('Enter a valid voucher code.');
+
+  const voucherQuery = await getDocs(query(
+    collection(db, 'vouchers'),
+    where('code', '==', cleanCode),
+    where('active', '==', true),
+    limit(1)
+  ));
+  if (voucherQuery.empty) throw new Error('This voucher code was not found or is inactive.');
+
+  const voucherRef = doc(db, 'vouchers', voucherQuery.docs[0].id);
+  const orderRef = doc(db, 'orders', params.orderId);
+  const usageId = `${voucherQuery.docs[0].id}_${user.uid}`;
+  const usageRef = doc(db, 'voucher_user_usage', usageId);
+
+  return runTransaction(db, async (transaction) => {
+    const [orderSnap, voucherSnap, usageSnap] = await Promise.all([
+      transaction.get(orderRef),
+      transaction.get(voucherRef),
+      transaction.get(usageRef),
+    ]);
+    if (!orderSnap.exists()) throw new Error('Order not found.');
+    if (!voucherSnap.exists()) throw new Error('This voucher is no longer available.');
+
+    const order = normalizeDoc<OrderRecord>(orderSnap.data());
+    const voucher = normalizeDoc<VoucherRecord>(voucherSnap.data());
+    if (order.userId !== user.uid) throw new Error('You are not allowed to update this order.');
+    if (order.status !== 'pending_payment') {
+      throw new Error('Voucher codes can only be applied before payment is submitted.');
+    }
+    if (order.voucherCode || order.voucherId) {
+      if (order.voucherCode === cleanCode && order.voucherId === voucher.id) {
+        return {
+          originalPrice: order.originalPrice,
+          discountAmount: order.discountAmount,
+          finalAmount: order.finalAmount,
+          voucherCode: cleanCode,
+          voucherId: voucher.id,
+          voucherRedemptionNumber: order.voucherRedemptionNumber || 1,
+        };
+      }
+      throw new Error('A voucher has already been applied to this order.');
+    }
+    if (voucher.voucherType !== 'discount') {
+      throw new Error('This is an Access Voucher. Redeem it on the Redeem Voucher page.');
+    }
+    if (
+      typeof voucher.startAtMs !== 'number' ||
+      typeof voucher.expiryAtMs !== 'number' ||
+      voucher.startAtMs > Date.now() ||
+      voucher.expiryAtMs < Date.now()
+    ) {
+      throw new Error('This voucher is not currently within its valid date range. Please contact support if it should be active.');
+    }
+
+    const previousUsage = usageSnap.exists() ? Number(usageSnap.data().count || 0) : 0;
+    const redemptionNumber = previousUsage + 1;
+    const evaluation = calculateVoucherDiscount(
+      voucher,
+      Number(order.originalPrice),
+      order.accessScope,
+      order.classId,
+      previousUsage,
+      user.email || ''
+    );
+    if (!evaluation.valid) throw new Error(evaluation.error || 'Voucher cannot be applied.');
+
+    const redemptionId = `${voucher.id}_${user.uid}_${redemptionNumber}`;
+    if (redemptionId.length > 128 || usageId.length > 128) {
+      throw new Error('Voucher identifiers are too long to redeem safely. Please contact support.');
+    }
+    const redemptionRef = doc(db, 'voucher_redemptions', redemptionId);
+    const now = serverTimestamp();
+
+    transaction.update(orderRef, {
+      discountAmount: evaluation.discountAmount,
+      finalAmount: evaluation.finalAmount,
+      voucherCode: voucher.code,
+      voucherId: voucher.id,
+      voucherRedemptionNumber: redemptionNumber,
+      updatedAt: now,
+    });
+    transaction.update(voucherRef, {
+      currentUsage: voucher.currentUsage + 1,
+      lastRedemptionId: redemptionId,
+      lastRedemptionUserId: user.uid,
+      lastRedemptionOrderId: order.id,
+      lastRedemptionNumber: redemptionNumber,
+      updatedAt: now,
+    });
+    transaction.set(usageRef, {
+      id: usageId,
+      voucherId: voucher.id,
+      userId: user.uid,
+      count: redemptionNumber,
+      ...(usageSnap.exists() ? {} : { createdAt: now }),
+      updatedAt: now,
+    }, { merge: true });
+    transaction.set(redemptionRef, {
+      id: redemptionId,
+      voucherId: voucher.id,
+      voucherCode: voucher.code,
+      voucherType: 'discount',
+      userId: user.uid,
+      userEmail: user.email || '',
+      orderId: order.id,
+      redemptionNumber,
+      createdAt: now,
+    });
+
+    return {
+      originalPrice: order.originalPrice,
+      discountAmount: evaluation.discountAmount,
+      finalAmount: evaluation.finalAmount,
+      voucherCode: voucher.code,
+      voucherId: voucher.id,
+      voucherRedemptionNumber: redemptionNumber,
+    };
+  });
 }
 
 export async function redeemAccessVoucherAtomic(params: {
