@@ -1062,7 +1062,7 @@ service cloud.firestore {
 
     match /voucher_user_usage/{usageId} {
       // Only direct document reads are allowed; counters contain no private user data.
-      allow get: if isSignedIn();
+      allow get: if isAdmin() || (isSignedIn() && (resource == null || existing().userId == request.auth.uid));
       allow list: if isAdmin();
       allow create: if isValidId(usageId) && isSignedIn() &&
         incoming().keys().hasOnly(['id', 'voucherId', 'userId', 'count', 'createdAt', 'updatedAt']) &&
