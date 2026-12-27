@@ -948,6 +948,11 @@ service cloud.firestore {
         incoming().id == orderId &&
         incoming().userId == request.auth.uid &&
         incoming().status == 'pending_payment' &&
+        incoming().discountAmount == 0 &&
+        incoming().finalAmount == incoming().originalPrice &&
+        !('voucherCode' in incoming()) &&
+        !('voucherId' in incoming()) &&
+        !('voucherRedemptionNumber' in incoming()) &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time;
       allow update: if isValidId(orderId) && isValidOrder(incoming()) &&
@@ -1029,7 +1034,284 @@ service cloud.firestore {
     }
 
     match /voucher_user_usage/{usageId} {
-      allow get: if isValidId(usageId) && (isOwner(existing().userId) || isAdmin());
+      allow get: if isValidId(usageId) && (isAdmin() || (isSignedIn() && (resource == null ? usageId.matches('^[a-zA-Z0-9_-]+_' + request.auth.uid + '
+      allow list: if isAdmin();
+      allow create: if isValidId(usageId) && isSignedIn() &&
+        incoming().keys().hasOnly(['id', 'voucherId', 'userId', 'count', 'createdAt', 'updatedAt']) &&
+        incoming().id == usageId &&
+        incoming().userId == request.auth.uid &&
+        incoming().count == 1 &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isValidVoucherUserUsageMutation(usageId);
+      allow update: if isValidId(usageId) && isSignedIn() &&
+        isOwner(existing().userId) &&
+        incoming().id == existing().id &&
+        incoming().voucherId == existing().voucherId &&
+        incoming().userId == existing().userId &&
+        incoming().count == existing().count + 1 &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['count', 'updatedAt']) &&
+        isValidVoucherUserUsageMutation(usageId);
+      allow delete: if false;
+    }
+
+    match /exam_sessions/{sessionId} {
+      allow get: if isValidId(sessionId) && (isOwner(existing().userId) || isAdmin());
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow create: if isValidId(sessionId) && isSignedIn() && isValidExamSession(incoming()) &&
+        incoming().id == sessionId &&
+        incoming().userId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(sessionId) && isValidExamSession(incoming()) &&
+        isOwner(existing().userId) &&
+        existing().status == 'in_progress' &&
+        incoming().id == existing().id &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isValidId(sessionId) && isRoot();
+    }
+
+    match /exam_attempts/{attemptId} {
+      allow get: if isValidId(attemptId) && (isOwner(existing().userId) || isAdmin());
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow create: if isValidId(attemptId) && isSignedIn() && isValidExamAttempt(incoming()) &&
+        incoming().id == attemptId &&
+        incoming().userId == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(attemptId) && isRoot();
+    }
+
+    match /exam_answers/{answerId} {
+      allow get: if isValidId(answerId) && (isOwner(existing().userId) || isAdmin());
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow create: if isValidId(answerId) && isSignedIn() && isValidExamAnswer(incoming()) &&
+        incoming().id == answerId &&
+        incoming().userId == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(answerId) && isRoot();
+    }
+
+    match /favourites/{favId} {
+      allow get: if isValidId(favId) && (
+        isOwner(existing().userId) ||
+        isAdmin() ||
+        (resource == null && isSignedIn() && favId.matches('^' + request.auth.uid + '_[a-zA-Z0-9_\\-]+$'))
+      );
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow create: if isValidId(favId) && isSignedIn() && isValidFavourite(incoming()) &&
+        incoming().id == favId &&
+        incoming().userId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(favId) && isValidFavourite(incoming()) &&
+        isOwner(existing().userId) &&
+        incoming().id == existing().id &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['personalNote', 'updatedAt']);
+      allow delete: if isValidId(favId) && (isOwner(existing().userId) || isRoot());
+    }
+
+    match /user_question_history/{historyId} {
+      allow get: if isValidId(historyId) && (
+        isOwner(existing().userId) ||
+        isAdmin() ||
+        (resource == null && isSignedIn() && historyId.matches('^' + request.auth.uid + '_[a-zA-Z0-9_\\-]+$'))
+      );
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow create: if isValidId(historyId) && isSignedIn() && isValidUserQuestionHistory(incoming()) &&
+        incoming().id == historyId &&
+        incoming().userId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(historyId) && isValidUserQuestionHistory(incoming()) &&
+        isOwner(existing().userId) &&
+        incoming().id == existing().id &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['lastSelectedIndex', 'wrongAttempts', 'correctAttempts', 'mastered', 'updatedAt']);
+      allow delete: if isValidId(historyId) && isRoot();
+    }
+
+    match /announcements/{annId} {
+      allow get: if isValidId(annId) && (existing().active == true || isAdmin());
+      allow list: if existing().active == true || isAdmin();
+      allow create: if isValidId(annId) && isAdmin() && isValidAnnouncement(incoming()) &&
+        incoming().id == annId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(annId) && isValidAnnouncement(incoming()) &&
+        isAdmin() &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'targetScope', 'targetId', 'displayType', 'important', 'active', 'startTime', 'expiryTime', 'updatedAt']);
+      allow delete: if isValidId(annId) && isAdmin();
+    }
+
+    match /notifications/{notifId} {
+      allow get: if isValidId(notifId) && (isOwner(existing().userId) || isAdmin());
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow create: if isValidId(notifId) && isSignedIn() && isValidNotification(incoming()) &&
+        incoming().id == notifId &&
+        (incoming().userId == request.auth.uid || isAdmin()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(notifId) && isValidNotification(incoming()) &&
+        isOwner(existing().userId) &&
+        incoming().id == existing().id &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['read', 'updatedAt']);
+      allow delete: if isValidId(notifId) && (isOwner(existing().userId) || isAdmin());
+    }
+
+    match /email_logs/{emailId} {
+      allow get: if isValidId(emailId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(emailId) && isAdmin() && isValidEmailLog(incoming()) &&
+        incoming().id == emailId &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(emailId) && isRoot();
+    }
+
+    match /email_templates/{templateId} {
+      allow get: if isValidId(templateId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(templateId) && isAdmin() && isValidEmailTemplate(incoming()) &&
+        incoming().id == templateId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(templateId) && isValidEmailTemplate(incoming()) &&
+        isAdmin() &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'subject', 'body', 'updatedAt']);
+      allow delete: if isValidId(templateId) && isAdmin();
+    }
+
+    match /system_settings/{settingId} {
+      allow get: if isValidId(settingId);
+      allow list: if existing().platformName.size() >= 0;
+      allow create: if isValidId(settingId) && isAdmin() && isValidSystemSetting(incoming()) &&
+        incoming().id == settingId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(settingId) && isValidSystemSetting(incoming()) &&
+        isAdmin() &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['platformName', 'supportEmail', 'maintenanceMode', 'maintenanceMessage', 'maintenanceEta', 'practiceModeEnabled', 'examModeEnabled', 'cacheVersion', 'updatedBy', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    match /audit_logs/{logId} {
+      allow get: if isValidId(logId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(logId) && isAdmin() && isValidAuditLog(incoming()) &&
+        incoming().id == logId &&
+        incoming().actorId == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    match /backups/{backupId} {
+      allow get: if isValidId(backupId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(backupId) && isAdmin() && isValidBackupRecord(incoming()) &&
+        incoming().id == backupId &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(backupId) && isRoot();
+    }
+
+    match /policy_versions/{versionId} {
+      allow get: if isValidId(versionId);
+      allow list: if existing().version.size() >= 0;
+      allow create: if isValidId(versionId) && isAdmin() && isValidPolicyVersion(incoming()) &&
+        incoming().id == versionId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(versionId) && isValidPolicyVersion(incoming()) &&
+        isAdmin() &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['version', 'termsContent', 'privacyContent', 'requireReacceptance', 'updatedBy', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    match /policy_acceptances/{acceptId} {
+      allow get: if isValidId(acceptId) && (
+        isOwner(acceptId) ||
+        (resource != null && isOwner(existing().userId)) ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow create: if isValidId(acceptId) && isSignedIn() && isValidPolicyAcceptance(incoming()) &&
+        incoming().id == acceptId &&
+        incoming().userId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(acceptId) && isValidPolicyAcceptance(incoming()) &&
+        isOwner(existing().userId) &&
+        incoming().id == existing().id &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['policyVersion', 'updatedAt']);
+      allow delete: if isValidId(acceptId) && isRoot();
+    }
+
+    match /payment_attachments/{attachmentId} {
+      allow get: if isValidId(attachmentId) && (
+        isOwner(existing().userId) ||
+        isAdmin() ||
+        (isSignedIn() && existing().folder in ['questions', 'avatars'])
+      );
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow create: if isValidId(attachmentId) && isSignedIn() && isValidPaymentAttachment(incoming()) &&
+        incoming().id == attachmentId &&
+        incoming().userId == request.auth.uid &&
+        (incoming().folder != 'questions' || isAdmin()) &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(attachmentId) && isRoot();
+    }    function canManageSupport() {
+      return isRoot() || (isSignedIn() &&
+        exists(/databases/$(database)/documents/user_roles/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/user_roles/$(request.auth.uid)).data.role == 'admin' &&
+        get(/databases/$(database)/documents/user_roles/$(request.auth.uid)).data.suspended == false &&
+        exists(/databases/$(database)/documents/admin_permissions/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/admin_permissions/$(request.auth.uid)).data.permissions.hasAny(['manage_support']));
+    }
+    match /support_conversations/{conversationId} {
+      allow create: if isSignedIn() && incoming().keys().hasOnly(['ownerId','ownerName','ownerEmail','status','lastMessage','lastMessageAt','createdAt','updatedAt']) && incoming().ownerId == request.auth.uid && incoming().ownerName is string && incoming().ownerName.size() <= 120 && incoming().ownerEmail == request.auth.token.email && incoming().status == 'open' && incoming().lastMessage is string && incoming().lastMessage.size() <= 160 && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow get, list: if isSignedIn() && (existing().ownerId == request.auth.uid || canManageSupport());
+      allow update: if isSignedIn() && (existing().ownerId == request.auth.uid || canManageSupport()) && incoming().diff(existing()).affectedKeys().hasOnly(['lastMessage','lastMessageAt','updatedAt','status']) && incoming().lastMessage is string && incoming().lastMessage.size() <= 160 && incoming().status in ['open','closed'] && incoming().updatedAt == request.time;
+      allow delete: if false;
+      match /messages/{messageId} {
+        allow get, list: if isSignedIn() && (get(/databases/$(database)/documents/support_conversations/$(conversationId)).data.ownerId == request.auth.uid || canManageSupport());
+        allow create: if isSignedIn() && incoming().keys().hasOnly(['senderId','senderRole','senderName','text','attachment','createdAt']) && incoming().senderId == request.auth.uid && incoming().senderRole in ['student','admin','root'] && incoming().senderName is string && incoming().senderName.size() <= 120 && incoming().text is string && incoming().text.size() <= 5000 && incoming().createdAt == request.time && ((incoming().senderRole == 'student' && get(/databases/$(database)/documents/support_conversations/$(conversationId)).data.ownerId == request.auth.uid) || (incoming().senderRole in ['admin','root'] && canManageSupport())) && (!('attachment' in incoming()) || (incoming().attachment is map && incoming().attachment.keys().hasOnly(['name','contentType','size','url','kind']) && incoming().attachment.name is string && incoming().attachment.name.size() <= 160 && incoming().attachment.contentType is string && incoming().attachment.contentType.size() <= 100 && incoming().attachment.size is number && incoming().attachment.size > 0 && incoming().attachment.size <= 31457280 && incoming().attachment.url is string && incoming().attachment.url.size() <= 2048 && incoming().attachment.kind in ['image','video','audio','file']));
+        allow update, delete: if false;
+      }
+    }
+  }
+}
+) : existing().userId == request.auth.uid)));
       allow list: if isAdmin();
       allow create: if isValidId(usageId) && isSignedIn() &&
         incoming().keys().hasOnly(['id', 'voucherId', 'userId', 'count', 'createdAt', 'updatedAt']) &&
