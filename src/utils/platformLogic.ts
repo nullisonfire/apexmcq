@@ -137,12 +137,12 @@ export function calculateVoucherDiscount(
   let discount = 0;
   const val = voucher.discountValue ?? 0;
   if (voucher.discountType === 'percentage') {
-    discount = Math.round((originalPrice * val) / 100);
+    discount = Math.floor((originalPrice * val) / 100);
     if (typeof voucher.maxDiscountAmount === 'number' && voucher.maxDiscountAmount > 0) {
-      discount = Math.min(discount, voucher.maxDiscountAmount);
+      discount = Math.min(discount, Math.floor(voucher.maxDiscountAmount));
     }
   } else {
-    discount = Math.round(val);
+    discount = Math.floor(val);
   }
 
   discount = Math.max(0, Math.min(originalPrice, discount));
