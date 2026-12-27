@@ -345,25 +345,40 @@ service cloud.firestore {
       return voucherId + '_' + userId;
     }
 
+    function voucherDocumentPath(voucherId) {
+      return /databases/$(database)/documents/vouchers/$(voucherId);
+    }
+
+    function voucherRedemptionDocumentPath(redemptionId) {
+      return /databases/$(database)/documents/voucher_redemptions/$(redemptionId);
+    }
+
+    function voucherUsageDocumentPath(voucherId, userId) {
+      return /databases/$(database)/documents/voucher_user_usage/$(discountVoucherUsageId(voucherId, userId));
+    }
+
+    function orderDocumentPath(orderId) {
+      return /databases/$(database)/documents/orders/$(orderId);
+    }
+
     function isValidDiscountVoucherOrderUpdate(orderId) {
       let voucherId = incoming().voucherId;
       let slot = incoming().voucherRedemptionNumber;
-      let voucherPath = /databases/$(database)/documents/vouchers/$(voucherId);
       let redemptionId = incoming().voucherRedemptionId;
-      let redemptionPath = /databases/$(database)/documents/voucher_redemptions/$(redemptionId);
-      let usageId = discountVoucherUsageId(voucherId, request.auth.uid);
-      let usagePath = /databases/$(database)/documents/voucher_user_usage/$(usageId);
-      let voucherBefore = get(voucherPath).data;
-      let voucherAfter = getAfter(voucherPath).data;
-      let redemptionAfter = getAfter(redemptionPath).data;
-      let usageAfter = getAfter(usagePath).data;
-      let previousUsage = exists(usagePath) ? get(usagePath).data.count : 0;
+      let voucherBefore = get(voucherDocumentPath(voucherId)).data;
+      let voucherAfter = getAfter(voucherDocumentPath(voucherId)).data;
+      let redemptionAfter = getAfter(voucherRedemptionDocumentPath(redemptionId)).data;
+      let usageAfter = getAfter(voucherUsageDocumentPath(voucherId, request.auth.uid)).data;
+      let previousUsage = exists(voucherUsageDocumentPath(voucherId, request.auth.uid))
+        ? get(voucherUsageDocumentPath(voucherId, request.auth.uid)).data.count
+        : 0;
       let discountLimit = voucherAfter.discountType == 'percentage'
         ? (existing().originalPrice * voucherAfter.discountValue / 100)
         : voucherAfter.discountValue;
       return isSignedIn() &&
         slot is number && slot >= 1 && slot % 1 == 0 &&
-        isValidId(voucherId) && isValidId(redemptionId) && isValidId(usageId) &&
+        isValidId(voucherId) && isValidId(redemptionId) &&
+        isValidId(discountVoucherUsageId(voucherId, request.auth.uid)) &&
         existing().status == 'pending_payment' &&
         incoming().status == existing().status &&
         !('voucherCode' in existing()) && !('voucherId' in existing()) &&
@@ -382,7 +397,7 @@ service cloud.firestore {
         voucherAfter.maxRedemptions >= 1 &&
         voucherAfter.maxPerUser >= slot &&
         previousUsage + 1 == slot &&
-        usageAfter.id == usageId &&
+        usageAfter.id == discountVoucherUsageId(voucherId, request.auth.uid) &&
         usageAfter.voucherId == voucherId &&
         usageAfter.userId == request.auth.uid &&
         usageAfter.count == slot &&
@@ -423,14 +438,12 @@ service cloud.firestore {
       let orderId = incoming().lastRedemptionOrderId;
       let slot = incoming().lastRedemptionNumber;
       let redemptionId = incoming().lastRedemptionId;
-      let usageId = discountVoucherUsageId(voucherId, userId);
-      let usagePath = /databases/$(database)/documents/voucher_user_usage/$(usageId);
-      let redemptionPath = /databases/$(database)/documents/voucher_redemptions/$(redemptionId);
-      let orderPath = /databases/$(database)/documents/orders/$(orderId);
-      let redemptionAfter = getAfter(redemptionPath).data;
-      let usageAfter = getAfter(usagePath).data;
-      let orderAfter = getAfter(orderPath).data;
-      let previousUsage = exists(usagePath) ? get(usagePath).data.count : 0;
+      let redemptionAfter = getAfter(voucherRedemptionDocumentPath(redemptionId)).data;
+      let usageAfter = getAfter(voucherUsageDocumentPath(voucherId, userId)).data;
+      let orderAfter = getAfter(orderDocumentPath(orderId)).data;
+      let previousUsage = exists(voucherUsageDocumentPath(voucherId, userId))
+        ? get(voucherUsageDocumentPath(voucherId, userId)).data.count
+        : 0;
       return isSignedIn() &&
         userId == request.auth.uid &&
         slot is number && slot >= 1 && slot % 1 == 0 &&
@@ -453,7 +466,7 @@ service cloud.firestore {
         redemptionAfter.orderId == orderId &&
         redemptionAfter.redemptionNumber == slot &&
         redemptionAfter.voucherType == 'discount' &&
-        usageAfter.id == usageId &&
+        usageAfter.id == discountVoucherUsageId(voucherId, userId) &&
         usageAfter.voucherId == voucherId &&
         usageAfter.userId == userId &&
         usageAfter.count == slot &&
@@ -461,7 +474,8 @@ service cloud.firestore {
         orderAfter.status == 'pending_payment' &&
         orderAfter.voucherId == voucherId &&
         orderAfter.voucherCode == incoming().code &&
-        orderAfter.voucherRedemptionNumber == slot;
+        orderAfter.voucherRedemptionNumber == slot &&
+        orderAfter.voucherRedemptionId == redemptionId;
     }
 
     function isValidDiscountVoucherRedemption(redemptionId) {
@@ -469,17 +483,16 @@ service cloud.firestore {
       let userId = incoming().userId;
       let orderId = incoming().orderId;
       let slot = incoming().redemptionNumber;
-      let voucherPath = /databases/$(database)/documents/vouchers/$(voucherId);
-      let usageId = discountVoucherUsageId(voucherId, userId);
-      let usagePath = /databases/$(database)/documents/voucher_user_usage/$(usageId);
-      let orderPath = /databases/$(database)/documents/orders/$(orderId);
-      let voucherBefore = get(voucherPath).data;
-      let voucherAfter = getAfter(voucherPath).data;
-      let usageAfter = getAfter(usagePath).data;
-      let orderAfter = getAfter(orderPath).data;
-      let previousUsage = exists(usagePath) ? get(usagePath).data.count : 0;
+      let voucherBefore = get(voucherDocumentPath(voucherId)).data;
+      let voucherAfter = getAfter(voucherDocumentPath(voucherId)).data;
+      let usageAfter = getAfter(voucherUsageDocumentPath(voucherId, userId)).data;
+      let orderAfter = getAfter(orderDocumentPath(orderId)).data;
+      let previousUsage = exists(voucherUsageDocumentPath(voucherId, userId))
+        ? get(voucherUsageDocumentPath(voucherId, userId)).data.count
+        : 0;
       return incoming().id == redemptionId &&
-        isValidId(voucherId) && isValidId(usageId) &&
+        isValidId(voucherId) &&
+        isValidId(discountVoucherUsageId(voucherId, userId)) &&
         slot is number && slot >= 1 && slot % 1 == 0 &&
         previousUsage + 1 == slot &&
         voucherAfter.currentUsage == voucherBefore.currentUsage + 1 &&
@@ -494,6 +507,7 @@ service cloud.firestore {
         orderAfter.voucherId == voucherId &&
         orderAfter.voucherCode == incoming().voucherCode &&
         orderAfter.voucherRedemptionNumber == slot &&
+        orderAfter.voucherRedemptionId == redemptionId &&
         incoming().createdAt == request.time;
     }
 
@@ -501,16 +515,13 @@ service cloud.firestore {
       let voucherId = incoming().voucherId;
       let userId = incoming().userId;
       let slot = incoming().count;
-      let voucherPath = /databases/$(database)/documents/vouchers/$(voucherId);
-      let voucherAfter = getAfter(voucherPath).data;
+      let voucherAfter = getAfter(voucherDocumentPath(voucherId)).data;
       let redemptionId = voucherAfter.lastRedemptionId;
-      let redemptionPath = /databases/$(database)/documents/voucher_redemptions/$(redemptionId);
-      let orderId = getAfter(redemptionPath).data.orderId;
-      let orderPath = /databases/$(database)/documents/orders/$(orderId);
-      let redemptionAfter = getAfter(redemptionPath).data;
-      let orderAfter = getAfter(orderPath).data;
-      let previousCount = exists(/databases/$(database)/documents/voucher_user_usage/$(usageId))
-        ? get(/databases/$(database)/documents/voucher_user_usage/$(usageId)).data.count
+      let orderId = getAfter(voucherRedemptionDocumentPath(redemptionId)).data.orderId;
+      let redemptionAfter = getAfter(voucherRedemptionDocumentPath(redemptionId)).data;
+      let orderAfter = getAfter(orderDocumentPath(orderId)).data;
+      let previousCount = exists(voucherUsageDocumentPath(voucherId, userId))
+        ? get(voucherUsageDocumentPath(voucherId, userId)).data.count
         : 0;
       return isSignedIn() &&
         usageId == discountVoucherUsageId(voucherId, userId) &&
