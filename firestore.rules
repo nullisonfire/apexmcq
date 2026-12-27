@@ -231,6 +231,21 @@ service cloud.firestore {
         data.updatedAt is timestamp;
     }
 
+    function isValidOrderPlanPricing(data) {
+      let plan = get(/databases/$(database)/documents/subscription_plans/$(data.planId)).data;
+      let expectedPrice = ('promotionalPrice' in plan && plan.promotionalPrice >= 0 && plan.promotionalPrice < plan.price)
+        ? plan.promotionalPrice
+        : plan.price;
+      return plan.id == data.planId &&
+        plan.active == true &&
+        data.planName == plan.name &&
+        data.accessScope == plan.accessScope &&
+        data.durationMonths == plan.durationMonths &&
+        data.originalPrice == expectedPrice &&
+        (plan.accessScope == 'full' ||
+          (plan.accessScope == 'class' && (!('classId' in plan) || data.classId == plan.classId)));
+    }
+
     function isValidOrder(data) {
       return data.keys().hasAll(['id', 'orderNo', 'userId', 'planId', 'planName', 'accessScope', 'durationMonths', 'originalPrice', 'discountAmount', 'finalAmount', 'status', 'createdAt', 'updatedAt']) &&
         data.keys().hasOnly(['id', 'orderNo', 'userId', 'userEmail', 'planId', 'planName', 'accessScope', 'classId', 'durationMonths', 'originalPrice', 'discountAmount', 'finalAmount', 'voucherCode', 'voucherId', 'voucherRedemptionNumber', 'voucherRedemptionId', 'status', 'createdAt', 'updatedAt']) &&
@@ -957,6 +972,7 @@ service cloud.firestore {
       allow create: if isValidId(orderId) && isSignedIn() && isValidOrder(incoming()) &&
         incoming().id == orderId &&
         incoming().userId == request.auth.uid &&
+        isValidOrderPlanPricing(incoming()) &&
         incoming().status == 'pending_payment' &&
         incoming().discountAmount == 0 &&
         incoming().finalAmount == incoming().originalPrice &&
