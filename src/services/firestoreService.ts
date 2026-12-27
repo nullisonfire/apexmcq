@@ -580,6 +580,9 @@ export async function applyDiscountVoucherAtomic(params: {
       }
       throw new Error('A voucher has already been applied to this order.');
     }
+    if (voucher.code !== cleanCode || !voucher.active) {
+      throw new Error('This voucher code changed or is no longer active. Please try again.');
+    }
     if (voucher.voucherType !== 'discount') {
       throw new Error('This is an Access Voucher. Redeem it on the Redeem Voucher page.');
     }
