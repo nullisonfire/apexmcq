@@ -221,6 +221,8 @@ export interface OrderRecord {
   discountAmount: number;
   finalAmount: number;
   voucherCode?: string;
+  voucherId?: string;
+  voucherRedemptionNumber?: number;
   status: OrderStatus;
   createdAt: string;
   updatedAt: string;
@@ -279,6 +281,12 @@ export interface VoucherRecord {
   currentUsage: number;
   startDate: string;
   expiryDate: string;
+  startAtMs?: number;
+  expiryAtMs?: number;
+  lastRedemptionId?: string;
+  lastRedemptionUserId?: string;
+  lastRedemptionOrderId?: string;
+  lastRedemptionNumber?: number;
   active: boolean;
   allowedEmail?: string;
   createdAt: string;
@@ -293,6 +301,7 @@ export interface VoucherRedemption {
   userId: string;
   userEmail?: string;
   orderId?: string;
+  redemptionNumber?: number;
   createdAt: string;
 }
 
