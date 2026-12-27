@@ -79,3 +79,21 @@ test('Hardening 14: Cloud Storage rules enforce default deny, user-scoped receip
   assert.ok(storageRulesText.includes('match /receipts/{userId}/{fileName}'));
   assert.ok(storageRulesText.includes('match /backups/{allPaths=**}'));
 });
+
+
+test('Discount voucher application requires a linked atomic order, voucher, redemption, and user counter update', () => {
+  assert.ok(rulesText.includes('function isValidDiscountVoucherOrderUpdate(orderId)'));
+  assert.ok(rulesText.includes('function isValidDiscountVoucherCounterUpdate(voucherId)'));
+  assert.ok(rulesText.includes('function isValidVoucherUserUsageMutation(usageId)'));
+  assert.ok(rulesText.includes('voucherAfter.currentUsage == voucherBefore.currentUsage + 1'));
+  assert.ok(rulesText.includes('previousUsage + 1 == slot'));
+  assert.ok(rulesText.includes('orderAfter.voucherRedemptionId == redemptionId'));
+});
+
+test('Students cannot create discounted orders or change order base prices directly', () => {
+  assert.ok(rulesText.includes('isValidOrderPlanPricing(incoming())'));
+  assert.ok(rulesText.includes('incoming().discountAmount == 0'));
+  assert.ok(rulesText.includes("!('voucherRedemptionId' in incoming())"));
+  const orderSection = rulesText.slice(rulesText.indexOf('match /orders/{orderId}'), rulesText.indexOf('match /payments/{paymentId}'));
+  assert.ok(orderSection.includes('isValidDiscountVoucherOrderUpdate(orderId)'));
+});
