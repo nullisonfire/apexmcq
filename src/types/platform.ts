@@ -223,6 +223,7 @@ export interface OrderRecord {
   voucherCode?: string;
   voucherId?: string;
   voucherRedemptionNumber?: number;
+  voucherRedemptionId?: string;
   status: OrderStatus;
   createdAt: string;
   updatedAt: string;
