@@ -106,7 +106,7 @@ export function PlansPage() {
       );
 
       await refreshAllData();
-      notify('success', `Order ${calcData.orderNo} created with server-verified pricing.`);
+      notify('success', `Order ${calcData.orderNo} created. You can apply a discount voucher on the payment page.`);
       navigate(`/order/${calcData.orderNo}`);
     } catch (error) {
       const msg = error instanceof Error ? error.message : 'Order creation failed.';
