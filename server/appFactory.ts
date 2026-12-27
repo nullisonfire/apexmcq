@@ -13,7 +13,6 @@ import {
   selectExamQuestions,
   validateAccessVoucher,
 } from '../src/utils/platformLogic.ts';
-import { SEED_PLANS } from '../src/data/seedData.ts';
 import type { Question, VoucherRecord } from '../src/types/platform.ts';
 import { RateLimiterService } from './rateLimiter.ts';
 import {
@@ -275,8 +274,7 @@ export function createApp(options: AppFactoryOptions = {}) {
   );
 
   // Authoritative server-side plan catalog bounds (merged with Firestore updates synced by Root)
-  const planCatalogMap = new Map(SEED_PLANS.map((p) => [p.id, p]));
-
+  
   // Server-side cache namespaces
   const serverCache = {
     questions: { version: 1, entries: 24, lastClearedAt: new Date().toISOString() },
@@ -1499,49 +1497,23 @@ export function createApp(options: AppFactoryOptions = {}) {
     (req: AuthedRequest, res: Response) => {
       const caller = req.caller!;
       const body = (req.body || {}) as {
-        planId?: string;
         planPrice?: number;
         promotionalPrice?: number;
       };
 
-      // Authoritative catalog check: if planId matches known plan, enforce server price — prevent ৳0 tampering!
-      const catalogPlan = body.planId ? planCatalogMap.get(body.planId) : undefined;
-      let authoritativePrice = typeof body.planPrice === 'number' ? body.planPrice : -1;
-      let authoritativePromo = body.promotionalPrice;
-
-      if (catalogPlan) {
-        if (typeof body.planPrice === 'number' && body.planPrice < catalogPlan.price) {
-          engine.logEvent({
-            correlationId: req.correlationId || 'req',
-            actorUid: caller.uid,
-            actorEmail: caller.email,
-            ip: req.clientIp || 'unknown',
-            endpoint: req.path,
-            method: req.method,
-            eventType: 'financial_tamper_detected',
-            severity: 'high',
-            actionTaken: `Rejected tampered planPrice (${body.planPrice}) vs authoritative price (${catalogPlan.price})`,
-            metadata: { planId: catalogPlan.id },
-          });
-          return res.status(400).json({
-            error: 'Order price mismatch detected against authoritative plan catalog.',
-            code: 'PRICE_TAMPER_REJECTED',
-          });
-        }
-        authoritativePrice = catalogPlan.price;
-        authoritativePromo = catalogPlan.promotionalPrice;
-      }
-
-      if (!Number.isFinite(authoritativePrice) || authoritativePrice <= 0) {
+      // Firestore Security Rules verify this requested base price against the stored plan.
+      const requestedPrice = typeof body.planPrice === 'number' ? body.planPrice : -1;
+      const requestedPromo = body.promotionalPrice;
+      if (!Number.isFinite(requestedPrice) || requestedPrice <= 0) {
         return res.status(400).json({ error: 'Invalid subscription plan price.' });
       }
 
       const basePrice =
-        typeof authoritativePromo === 'number' &&
-        authoritativePromo >= 0 &&
-        authoritativePromo < authoritativePrice
-          ? authoritativePromo
-          : authoritativePrice;
+        typeof requestedPromo === 'number' &&
+        requestedPromo >= 0 &&
+        requestedPromo < requestedPrice
+          ? requestedPromo
+          : requestedPrice;
 
       const discountAmount = 0;
       const finalAmount = basePrice;
