@@ -359,8 +359,8 @@ service cloud.firestore {
       let usageAfter = getAfter(usagePath).data;
       let previousUsage = exists(usagePath) ? get(usagePath).data.count : 0;
       let discountLimit = voucherAfter.discountType == 'percentage'
-        ? (existing().originalPrice * voucherAfter.discountValue / 100 + 0.5)
-        : (voucherAfter.discountValue + 0.5);
+        ? (existing().originalPrice * voucherAfter.discountValue / 100)
+        : voucherAfter.discountValue;
       return isSignedIn() &&
         slot is number && slot >= 1 && slot % 1 == 0 &&
         isValidId(voucherId) && isValidId(redemptionId) && isValidId(usageId) &&
@@ -407,13 +407,13 @@ service cloud.firestore {
              (!('classId' in voucherAfter) || voucherAfter.classId == existing().classId))) &&
         (!('allowedEmail' in voucherAfter) || voucherAfter.allowedEmail == request.auth.token.email) &&
         (!('minOrderAmount' in voucherAfter) || existing().originalPrice >= voucherAfter.minOrderAmount) &&
-        incoming().discountAmount is number &&
+        incoming().discountAmount is int &&
         incoming().discountAmount >= 0 &&
         incoming().discountAmount <= existing().originalPrice &&
         incoming().discountAmount <= discountLimit &&
         (!('maxDiscountAmount' in voucherAfter) ||
           voucherAfter.maxDiscountAmount <= 0 ||
-          incoming().discountAmount <= voucherAfter.maxDiscountAmount + 0.5) &&
+          incoming().discountAmount <= voucherAfter.maxDiscountAmount) &&
         incoming().finalAmount == existing().originalPrice - incoming().discountAmount &&
         incoming().updatedAt == request.time;
     }
@@ -963,7 +963,7 @@ service cloud.firestore {
         incoming().updatedAt == request.time && (
           isAdmin() ||
           (isOwner(existing().userId) && existing().status in ['pending_payment', 'rejected'] && incoming().status == 'pending_verification' && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])) ||
-          (isOwner(existing().userId) && incoming().diff(existing()).affectedKeys().hasOnly(['discountAmount', 'finalAmount', 'voucherCode', 'voucherId', 'voucherRedemptionNumber', 'updatedAt']) && isValidDiscountVoucherOrderUpdate(orderId))
+          (isOwner(existing().userId) && incoming().diff(existing()).affectedKeys().hasOnly(['discountAmount', 'finalAmount', 'voucherCode', 'voucherId', 'voucherRedemptionNumber', 'voucherRedemptionId', 'updatedAt']) && isValidDiscountVoucherOrderUpdate(orderId))
         );
       allow delete: if isValidId(orderId) && isRoot();
     }
