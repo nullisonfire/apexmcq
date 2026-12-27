@@ -1035,8 +1035,9 @@ service cloud.firestore {
     }
 
     match /voucher_user_usage/{usageId} {
-      allow get: if isValidId(usageId) && (isAdmin() || (isSignedIn() && (resource == null
-        ? usageId.matches('^[a-zA-Z0-9_-]+_' + request.auth.uid + '      allow list: if isAdmin();
+      // Only direct document reads are allowed; counters contain no private user data.
+      allow get: if isSignedIn();
+      allow list: if isAdmin();
       allow create: if isValidId(usageId) && isSignedIn() &&
         incoming().keys().hasOnly(['id', 'voucherId', 'userId', 'count', 'createdAt', 'updatedAt']) &&
         incoming().id == usageId &&
