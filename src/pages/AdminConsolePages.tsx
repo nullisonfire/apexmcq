@@ -3304,6 +3304,28 @@ function AdminVouchersSection() {
   const [maxRedemptions, setMaxRedemptions] = useState(50);
   const [batchCount, setBatchCount] = useState(1);
 
+  // Migrate existing voucher documents to numeric date bounds enforced by Firestore rules.
+  useEffect(() => {
+    if (!role || adminVouchers.length === 0) return;
+    const legacy = adminVouchers.filter((voucher) => {
+      const item = voucher as VoucherRecord & { startAtMs?: number; expiryAtMs?: number };
+      return typeof item.startAtMs !== 'number' || typeof item.expiryAtMs !== 'number';
+    });
+    if (legacy.length === 0) return;
+    void Promise.all(legacy.map((voucher) => {
+      const startAtMs = Date.parse(voucher.startDate);
+      const expiryAtMs = Date.parse(voucher.expiryDate);
+      if (!Number.isFinite(startAtMs) || !Number.isFinite(expiryAtMs)) {
+        throw new Error(`Voucher ${voucher.code} has an invalid date and needs manual correction.`);
+      }
+      return saveEntityDoc('vouchers', voucher.id, { startAtMs, expiryAtMs }, false);
+    })).then(() => {
+      notify('success', `Updated date-security fields for ${legacy.length} existing voucher(s).`);
+    }).catch((error) => {
+      notify('error', error instanceof Error ? error.message : 'Could not update existing voucher date fields.');
+    });
+  }, [role, adminVouchers, notify]);
+
   const createVouchers = async (e: React.FormEvent) => {
     e.preventDefault();
     const count = Math.min(20, Math.max(1, batchCount));
@@ -3337,6 +3359,8 @@ function AdminVouchersSection() {
           currentUsage: 0,
           startDate: start,
           expiryDate: expiry,
+          startAtMs: Date.parse(start),
+          expiryAtMs: Date.parse(expiry),
           active: true,
         },
         true
