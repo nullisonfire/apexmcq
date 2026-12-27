@@ -306,6 +306,7 @@ export function OrderPaymentPage({ orderNo }: { orderNo: string }) {
         voucherCode: result.voucherCode,
         voucherId: result.voucherId,
         voucherRedemptionNumber: result.voucherRedemptionNumber,
+        voucherRedemptionId: result.voucherRedemptionId,
       });
       await refreshAllData();
       notify('success', `Voucher ${result.voucherCode} applied. New payable amount: ৳${result.finalAmount}.`);
