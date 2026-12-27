@@ -45,7 +45,6 @@ import type {
 export function PlansPage() {
   const { plans, classes, firebaseUser, navigate, notify, refreshAllData } = usePlatform();
   const [scopeTab, setScopeTab] = useState<'all' | 'full' | 'class'>('all');
-  const [voucherCode, setVoucherCode] = useState('');
   const [creatingPlanId, setCreatingPlanId] = useState<string | null>(null);
 
   const visiblePlans = plans.filter(
@@ -61,27 +60,6 @@ export function PlansPage() {
 
     setCreatingPlanId(plan.id);
     try {
-      let matchedVoucher: VoucherRecord | null = null;
-      let userRedemptionCount = 0;
-
-      if (voucherCode.trim()) {
-        const vouchers = await fetchCollection<VoucherRecord>(
-          'vouchers',
-          [['code', '==', voucherCode.trim().toUpperCase()]],
-          1
-        );
-        matchedVoucher = vouchers[0] ?? null;
-        if (!matchedVoucher) {
-          notify('error', `Discount voucher "${voucherCode.trim().toUpperCase()}" was not found.`);
-          setCreatingPlanId(null);
-          return;
-        }
-        const redemptions = await fetchCollection<VoucherRedemption>('voucher_redemptions', [
-          ['userId', '==', firebaseUser.uid],
-        ]);
-        userRedemptionCount = redemptions.filter((r) => r.voucherId === matchedVoucher!.id).length;
-      }
-
       const headers = await getAuthHeaders('POST', '/api/orders/calculate');
       const calcRes = await fetch('/api/orders/calculate', {
         method: 'POST',
@@ -92,8 +70,6 @@ export function PlansPage() {
           promotionalPrice: plan.promotionalPrice,
           accessScope: plan.accessScope,
           classId: plan.classId,
-          voucher: matchedVoucher,
-          userRedemptionCount,
         }),
       });
       const calcData = (await calcRes.json()) as {
@@ -101,19 +77,12 @@ export function PlansPage() {
         originalPrice?: number;
         discountAmount?: number;
         finalAmount?: number;
-        voucherError?: string;
         error?: string;
       };
 
       if (!calcRes.ok || !calcData.orderNo) {
         throw new Error(calcData.error || 'Server failed to calculate order pricing.');
       }
-      if (calcData.voucherError) {
-        notify('error', calcData.voucherError);
-        setCreatingPlanId(null);
-        return;
-      }
-
       const orderId = calcData.orderNo;
       await saveEntityDoc(
         'orders',
@@ -129,9 +98,8 @@ export function PlansPage() {
           ...(plan.classId ? { classId: plan.classId } : {}),
           durationMonths: plan.durationMonths,
           originalPrice: calcData.originalPrice ?? plan.price,
-          discountAmount: calcData.discountAmount ?? 0,
-          finalAmount: calcData.finalAmount ?? plan.price,
-          ...(matchedVoucher ? { voucherCode: matchedVoucher.code } : {}),
+          discountAmount: 0,
+          finalAmount: calcData.originalPrice ?? plan.price,
           status: 'pending_payment',
         },
         true
@@ -162,16 +130,9 @@ export function PlansPage() {
           ]}
         />
 
-        <div className="flex items-center gap-2 w-full sm:w-auto">
-          <Ticket className="w-4 h-4 text-slate-400 shrink-0" />
-          <input
-            type="text"
-            placeholder="Voucher code (e.g. APEX20)"
-            value={voucherCode}
-            onChange={(e) => setVoucherCode(e.target.value.toUpperCase())}
-            className="min-h-[42px] px-3 py-2 text-xs font-mono uppercase placeholder:normal-case rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 w-full sm:w-64"
-          />
-        </div>
+        <p className="text-xs text-slate-500 dark:text-slate-400">
+          Discount vouchers can be applied securely after creating your order.
+        </p>
       </div>
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
