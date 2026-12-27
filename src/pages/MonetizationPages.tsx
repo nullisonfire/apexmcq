@@ -14,6 +14,7 @@ import { EmptyState } from '../components/CommonUI';
 import { Button, SegmentedControl, StatusIndicator } from '../components/DesignSystem';
 import { usePlatform } from '../context/PlatformContext';
 import {
+  applyDiscountVoucherAtomic,
   createNotification,
   fetchCollection,
   fetchDocById,
@@ -331,28 +332,10 @@ export function OrderPaymentPage({ orderNo }: { orderNo: string }) {
 
     setApplyingVoucher(true);
     try {
-      const headers = await getAuthHeaders('POST', '/api/orders/apply-voucher');
-      const response = await fetch('/api/orders/apply-voucher', {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({ orderId: loadedOrder.id, voucherCode: cleanCode }),
+      const result = await applyDiscountVoucherAtomic({
+        orderId: loadedOrder.id,
+        voucherCode: cleanCode,
       });
-      const result = (await response.json()) as {
-        originalPrice?: number;
-        discountAmount?: number;
-        finalAmount?: number;
-        voucherCode?: string;
-        error?: string;
-      };
-      if (!response.ok) throw new Error(result.error || 'Could not apply the voucher.');
-      if (
-        typeof result.originalPrice !== 'number' ||
-        typeof result.discountAmount !== 'number' ||
-        typeof result.finalAmount !== 'number' ||
-        typeof result.voucherCode !== 'string'
-      ) {
-        throw new Error('The server returned an invalid voucher result.');
-      }
 
       setLoadedOrder({
         ...loadedOrder,
@@ -360,6 +343,8 @@ export function OrderPaymentPage({ orderNo }: { orderNo: string }) {
         discountAmount: result.discountAmount,
         finalAmount: result.finalAmount,
         voucherCode: result.voucherCode,
+        voucherId: result.voucherId,
+        voucherRedemptionNumber: result.voucherRedemptionNumber,
       });
       await refreshAllData();
       notify('success', `Voucher ${result.voucherCode} applied. New payable amount: ৳${result.finalAmount}.`);
