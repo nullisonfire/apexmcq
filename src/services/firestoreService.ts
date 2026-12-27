@@ -531,6 +531,7 @@ export async function applyDiscountVoucherAtomic(params: {
   voucherCode: string;
   voucherId: string;
   voucherRedemptionNumber: number;
+  voucherRedemptionId: string;
 }> {
   const user = auth.currentUser;
   if (!user) throw new Error('Please sign in before applying a voucher.');
@@ -566,7 +567,7 @@ export async function applyDiscountVoucherAtomic(params: {
       throw new Error('Voucher codes can only be applied before payment is submitted.');
     }
     if (order.voucherCode || order.voucherId) {
-      if (order.voucherCode === cleanCode && order.voucherId === voucher.id) {
+      if (order.voucherCode === cleanCode && order.voucherId === voucher.id && order.voucherRedemptionId) {
         return {
           originalPrice: order.originalPrice,
           discountAmount: order.discountAmount,
@@ -574,6 +575,7 @@ export async function applyDiscountVoucherAtomic(params: {
           voucherCode: cleanCode,
           voucherId: voucher.id,
           voucherRedemptionNumber: order.voucherRedemptionNumber || 1,
+          voucherRedemptionId: order.voucherRedemptionId,
         };
       }
       throw new Error('A voucher has already been applied to this order.');
@@ -653,6 +655,7 @@ export async function applyDiscountVoucherAtomic(params: {
       voucherCode: voucher.code,
       voucherId: voucher.id,
       voucherRedemptionNumber: redemptionNumber,
+      voucherRedemptionId: redemptionId,
     };
   });
 }
