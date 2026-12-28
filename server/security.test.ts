@@ -505,6 +505,9 @@ test('App Security: Enforces CSP/headers, Cache-Control: no-store, CORS allowlis
     const health = await apiJson(h.baseUrl, 'GET', '/api/health');
     assert.equal(health.status, 200);
     assert.ok(health.headers.get('content-security-policy')?.includes("object-src 'none'"));
+    assert.ok(health.headers.get('content-security-policy')?.includes("frame-ancestors 'none'"));
+    assert.ok(!health.headers.get('content-security-policy')?.includes("'unsafe-eval'"));
+    assert.equal(health.headers.get('x-frame-options'), 'DENY');
     assert.equal(health.headers.get('x-content-type-options'), 'nosniff');
     assert.equal(health.headers.get('referrer-policy'), 'strict-origin-when-cross-origin');
     assert.ok(health.headers.get('cache-control')?.includes('no-store'));
@@ -514,6 +517,12 @@ test('App Security: Enforces CSP/headers, Cache-Control: no-store, CORS allowlis
       headers: { Origin: 'https://evil-attacker.example' },
     });
     assert.equal(badCors.status, 403);
+
+    // An attacker cannot make an untrusted Origin appear same-origin by spoofing Host/X-Forwarded-Proto.
+    const spoofedSameOrigin = await apiJson(h.baseUrl, 'GET', '/api/health', {
+      headers: { Origin: 'https://evil-attacker.example', Host: 'evil-attacker.example', 'X-Forwarded-Proto': 'https' },
+    });
+    assert.equal(spoofedSameOrigin.status, 403);
 
     // Trusted CORS Origin accepted
     const goodCors = await apiJson(h.baseUrl, 'GET', '/api/health', {
@@ -592,6 +601,7 @@ test('Session Hijacking Tests 1–12: Device binding, signature verification, re
     });
     assert.equal(okMe.status, 200);
     assert.equal((okMe.data.sessions as unknown[]).length, 1);
+    assert.equal((okMe.data.sessions as Array<{ initialIp: string }>)[0].initialIp, legitIp, 'Session history must record the visitor IP resolved from the trusted proxy chain.');
 
     // [Test 4] Routine minor browser version update (Chrome 124 -> 125) on same bound device does NOT terminate session
     const minorUpdate = await apiJson(h.baseUrl, 'GET', '/api/security/me', {
@@ -677,6 +687,8 @@ test('Session Hijacking Tests 1–12: Device binding, signature verification, re
       'X-Forwarded-For': legitIp,
       'User-Agent': uaChrome125,
     });
+    assert.equal(extra2.data.isNewDevice, true);
+    assert.equal(extra2.data.requiresStepUp, true, 'A new browser/device identity must be flagged even when it uses a known IP address.');
     const extra3 = await establishTestSession(h.baseUrl, 'token-student-a', deviceB, {
       'X-Forwarded-For': legitIp,
       'User-Agent': uaChrome125,

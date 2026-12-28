@@ -264,3 +264,17 @@
 [data-motion="reduced"] .press-subtle:active:not(:disabled) {
   transform: none !important;
 }
+
+/* Hide scrollbar chrome while preserving scrolling and keyboard access. */
+html, body, *, *::before, *::after {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+*::-webkit-scrollbar,
+*::-webkit-scrollbar-track,
+*::-webkit-scrollbar-thumb {
+  display: none;
+  width: 0;
+  height: 0;
+  background: transparent;
+}

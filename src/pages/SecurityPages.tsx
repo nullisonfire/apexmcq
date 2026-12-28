@@ -1,3 +1,4 @@
+import { LocalizedText as L } from '../components/LocalizedText';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   AlertTriangle,
@@ -120,26 +121,26 @@ export function SessionCompromisedInterstitial() {
           <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4 space-y-2 text-xs">
             <div className="grid sm:grid-cols-2 gap-2">
               <div>
-                <span className="text-slate-500">Detected At: </span>
+                <span className="text-slate-500"><L>Detected At:</L></span>
                 <span className="font-mono font-semibold text-slate-900 dark:text-slate-100">
                   {new Date(incident.detectedAt).toLocaleString()}
                 </span>
               </div>
               <div>
-                <span className="text-slate-500">Suspicious IP: </span>
+                <span className="text-slate-500"><L>Suspicious IP:</L></span>
                 <span className="font-mono font-semibold text-rose-700 dark:text-rose-400">
                   {incident.suspiciousIp}
                 </span>
               </div>
             </div>
             <div>
-              <span className="text-slate-500">Observed Device / Client: </span>
+              <span className="text-slate-500"><L>Observed Device / Client:</L></span>
               <span className="font-mono text-slate-800 dark:text-slate-200">
                 {incident.suspiciousDeviceInfo}
               </span>
             </div>
             <div>
-              <span className="text-slate-500">Detection Reason: </span>
+              <span className="text-slate-500"><L>Detection Reason:</L></span>
               <span className="text-slate-800 dark:text-slate-200">{incident.reason}</span>
             </div>
             <div className="pt-1 text-[11px] font-mono text-emerald-700 dark:text-emerald-400">
@@ -199,14 +200,14 @@ export function SessionCompromisedInterstitial() {
               </button>
             </div>
             <div className="flex items-center justify-between text-xs text-slate-500 pt-1">
-              <span>Choosing &ldquo;This was me&rdquo; requires fresh Google authentication.</span>
+              <span><L>Choosing &ldquo;This was me&rdquo; requires fresh Google authentication.</L></span>
               <button
                 type="button"
                 onClick={() => void signOutUser()}
                 className="inline-flex items-center gap-1 text-slate-600 dark:text-slate-400 hover:underline"
               >
                 <LogOut className="w-3.5 h-3.5" />
-                <span>Sign Out</span>
+                <span><L>Sign Out</L></span>
               </button>
             </div>
           </div>
@@ -431,7 +432,7 @@ export function StudentSecurityPage() {
             className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-            <span>Refresh</span>
+            <span><L>Refresh</L></span>
           </button>
           <button
             type="button"
@@ -478,21 +479,21 @@ export function StudentSecurityPage() {
           {/* Summary KPIs */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-              <p className="text-xs text-slate-500">Active Sessions</p>
+              <p className="text-xs text-slate-500"><L>Active Sessions</L></p>
               <p className="text-2xl font-bold font-mono tabular-nums mt-1">{activeSessions.length}</p>
             </div>
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-              <p className="text-xs text-slate-500">Registered Devices</p>
+              <p className="text-xs text-slate-500"><L>Registered Devices</L></p>
               <p className="text-2xl font-bold font-mono tabular-nums mt-1">{data?.devices.length ?? 0}</p>
             </div>
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-              <p className="text-xs text-slate-500">Open Security Alerts</p>
+              <p className="text-xs text-slate-500"><L>Open Security Alerts</L></p>
               <p className={`text-2xl font-bold font-mono tabular-nums mt-1 ${openIncidents.length > 0 ? 'text-rose-600 dark:text-rose-400' : ''}`}>
                 {openIncidents.length}
               </p>
             </div>
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-              <p className="text-xs text-slate-500">Submitted Hijack Reports</p>
+              <p className="text-xs text-slate-500"><L>Submitted Hijack Reports</L></p>
               <p className="text-2xl font-bold font-mono tabular-nums mt-1">{data?.reports.length ?? 0}</p>
             </div>
           </div>
@@ -587,7 +588,7 @@ export function StudentSecurityPage() {
               <div>
                 <div className="flex items-center gap-2">
                   <Laptop className="w-4 h-4 text-sky-700 dark:text-sky-400" />
-                  <h2 className="text-base font-bold font-display">Active & Recent Sessions</h2>
+                  <h2 className="text-base font-bold font-display"><L>Active & Recent Sessions</L></h2>
                 </div>
                 <p className="text-[11px] text-slate-500 mt-0.5">
                   Delete routine earlier sessions to keep your security dashboard clean, or leave suspicious ones to report.
@@ -634,12 +635,12 @@ export function StudentSecurityPage() {
                 <table className="w-full text-xs text-left">
                   <thead className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
                     <tr>
-                      <th className="py-3 px-4 font-semibold">Device & Browser</th>
-                      <th className="py-3 px-4 font-semibold">Network IP</th>
-                      <th className="py-3 px-4 font-semibold">Risk</th>
-                      <th className="py-3 px-4 font-semibold">Status</th>
-                      <th className="py-3 px-4 font-semibold">Last Active</th>
-                      <th className="py-3 px-4 font-semibold text-right">Action</th>
+                      <th className="py-3 px-4 font-semibold"><L>Device & Browser</L></th>
+                      <th className="py-3 px-4 font-semibold"><L>Network IP</L></th>
+                      <th className="py-3 px-4 font-semibold"><L>Risk</L></th>
+                      <th className="py-3 px-4 font-semibold"><L>Status</L></th>
+                      <th className="py-3 px-4 font-semibold"><L>Last Active</L></th>
+                      <th className="py-3 px-4 font-semibold text-right"><L>Action</L></th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -686,7 +687,7 @@ export function StudentSecurityPage() {
                         </td>
                         <td className="py-3 px-4 text-right whitespace-nowrap">
                           {s.isCurrent ? (
-                            <span className="text-[11px] font-mono text-slate-400">Current device</span>
+                            <span className="text-[11px] font-mono text-slate-400"><L>Current device</L></span>
                           ) : (
                             <div className="inline-flex items-center justify-end gap-3">
                               {s.status === 'active' && (
@@ -697,7 +698,7 @@ export function StudentSecurityPage() {
                                   className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-400 font-semibold hover:underline disabled:opacity-50"
                                 >
                                   <LogOut className="w-3.5 h-3.5" />
-                                  <span>Revoke</span>
+                                  <span><L>Revoke</L></span>
                                 </button>
                               )}
                               <button
@@ -707,7 +708,7 @@ export function StudentSecurityPage() {
                                 className="inline-flex items-center gap-1 text-rose-600 dark:text-rose-400 font-semibold hover:underline disabled:opacity-50"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
-                                <span>Delete</span>
+                                <span><L>Delete</L></span>
                               </button>
                             </div>
                           )}
@@ -725,10 +726,10 @@ export function StudentSecurityPage() {
             <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3">
               <div className="flex items-center gap-2">
                 <KeyRound className="w-4 h-4 text-sky-700 dark:text-sky-400" />
-                <h2 className="text-sm font-bold font-display">Registered Cryptographic Devices</h2>
+                <h2 className="text-sm font-bold font-display"><L>Registered Cryptographic Devices</L></h2>
               </div>
               {!data || data.devices.length === 0 ? (
-                <p className="text-xs text-slate-500">No devices bound yet.</p>
+                <p className="text-xs text-slate-500"><L>No devices bound yet.</L></p>
               ) : (
                 <div className="divide-y divide-slate-200 dark:divide-slate-800 text-xs">
                   {data.devices.map((d) => (
@@ -759,10 +760,10 @@ export function StudentSecurityPage() {
             <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3">
               <div className="flex items-center gap-2">
                 <Shield className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-                <h2 className="text-sm font-bold font-display">Your Submitted Hijack Reports</h2>
+                <h2 className="text-sm font-bold font-display"><L>Your Submitted Hijack Reports</L></h2>
               </div>
               {!data || data.reports.length === 0 ? (
-                <p className="text-xs text-slate-500">No suspicious activity reports submitted.</p>
+                <p className="text-xs text-slate-500"><L>No suspicious activity reports submitted.</L></p>
               ) : (
                 <div className="divide-y divide-slate-200 dark:divide-slate-800 text-xs">
                   {data.reports.map((r) => (

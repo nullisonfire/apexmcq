@@ -41,6 +41,7 @@ export const ALL_PERMISSIONS: PermissionMeta[] = [
   { key: 'restore_backups', label: 'Restore Backups', group: 'Operations', description: 'Verify and restore platform snapshots (Root guarded).' },
   { key: 'edit_policies', label: 'Edit Policies', group: 'Operations', description: 'Update Terms & Conditions and Privacy Policy versions.' },
   { key: 'manage_security', label: 'Manage Session Security & Hijack Reports', group: 'Operations', description: 'Inspect user hijack reports, view locked forensics, dismiss reports, and restrict attacker IPs/devices.' },
+  { key: 'manage_support', label: 'Manage Live Support', group: 'Operations', description: 'Read and reply to student live-support conversations and attachments.' },
 ];
 
 export function hasPermission(
@@ -136,12 +137,12 @@ export function calculateVoucherDiscount(
   let discount = 0;
   const val = voucher.discountValue ?? 0;
   if (voucher.discountType === 'percentage') {
-    discount = Math.round((originalPrice * val) / 100);
+    discount = Math.floor((originalPrice * val) / 100);
     if (typeof voucher.maxDiscountAmount === 'number' && voucher.maxDiscountAmount > 0) {
-      discount = Math.min(discount, voucher.maxDiscountAmount);
+      discount = Math.min(discount, Math.floor(voucher.maxDiscountAmount));
     }
   } else {
-    discount = Math.round(val);
+    discount = Math.floor(val);
   }
 
   discount = Math.max(0, Math.min(originalPrice, discount));

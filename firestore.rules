@@ -231,9 +231,24 @@ service cloud.firestore {
         data.updatedAt is timestamp;
     }
 
+    function isValidOrderPlanPricing(data) {
+      let plan = get(/databases/$(database)/documents/subscription_plans/$(data.planId)).data;
+      let expectedPrice = ('promotionalPrice' in plan && plan.promotionalPrice >= 0 && plan.promotionalPrice < plan.price)
+        ? plan.promotionalPrice
+        : plan.price;
+      return plan.id == data.planId &&
+        plan.active == true &&
+        data.planName == plan.name &&
+        data.accessScope == plan.accessScope &&
+        data.durationMonths == plan.durationMonths &&
+        data.originalPrice == expectedPrice &&
+        (plan.accessScope == 'full' ||
+          (plan.accessScope == 'class' && (!('classId' in plan) || data.classId == plan.classId)));
+    }
+
     function isValidOrder(data) {
       return data.keys().hasAll(['id', 'orderNo', 'userId', 'planId', 'planName', 'accessScope', 'durationMonths', 'originalPrice', 'discountAmount', 'finalAmount', 'status', 'createdAt', 'updatedAt']) &&
-        data.keys().hasOnly(['id', 'orderNo', 'userId', 'userEmail', 'planId', 'planName', 'accessScope', 'classId', 'durationMonths', 'originalPrice', 'discountAmount', 'finalAmount', 'voucherCode', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'orderNo', 'userId', 'userEmail', 'planId', 'planName', 'accessScope', 'classId', 'durationMonths', 'originalPrice', 'discountAmount', 'finalAmount', 'voucherCode', 'voucherId', 'voucherRedemptionNumber', 'voucherRedemptionId', 'status', 'createdAt', 'updatedAt']) &&
         isValidId(data.id) &&
         isValidId(data.orderNo) &&
         isValidId(data.userId) &&
@@ -247,6 +262,9 @@ service cloud.firestore {
         data.discountAmount is number && data.discountAmount >= 0 && data.discountAmount <= data.originalPrice &&
         data.finalAmount is number && data.finalAmount >= 0 && data.finalAmount <= data.originalPrice &&
         (!('voucherCode' in data) || (data.voucherCode is string && data.voucherCode.size() <= 64)) &&
+        (!('voucherId' in data) || (data.voucherId is string && data.voucherId.size() <= 128)) &&
+        (!('voucherRedemptionNumber' in data) || (data.voucherRedemptionNumber is number && data.voucherRedemptionNumber >= 1)) &&
+        (!('voucherRedemptionId' in data) || (data.voucherRedemptionId is string && data.voucherRedemptionId.size() <= 128)) &&
         data.status in ['pending_payment', 'pending_verification', 'paid', 'rejected', 'cancelled'] &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
@@ -296,7 +314,7 @@ service cloud.firestore {
 
     function isValidVoucher(data) {
       return data.keys().hasAll(['id', 'code', 'voucherType', 'accessScope', 'maxRedemptions', 'maxPerUser', 'currentUsage', 'startDate', 'expiryDate', 'active', 'createdAt', 'updatedAt']) &&
-        data.keys().hasOnly(['id', 'code', 'voucherType', 'accessScope', 'classId', 'durationMonths', 'discountType', 'discountValue', 'maxDiscountAmount', 'minOrderAmount', 'maxRedemptions', 'maxPerUser', 'currentUsage', 'startDate', 'expiryDate', 'active', 'allowedEmail', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'code', 'voucherType', 'accessScope', 'classId', 'durationMonths', 'discountType', 'discountValue', 'maxDiscountAmount', 'minOrderAmount', 'maxRedemptions', 'maxPerUser', 'currentUsage', 'startDate', 'expiryDate', 'startAtMs', 'expiryAtMs', 'lastRedemptionId', 'lastRedemptionUserId', 'lastRedemptionOrderId', 'lastRedemptionNumber', 'active', 'allowedEmail', 'createdAt', 'updatedAt']) &&
         isValidId(data.id) &&
         isValidId(data.code) &&
         data.voucherType in ['access', 'discount'] &&
@@ -312,6 +330,12 @@ service cloud.firestore {
         data.currentUsage is number && data.currentUsage >= 0 &&
         data.startDate is string && data.startDate.size() <= 64 &&
         data.expiryDate is string && data.expiryDate.size() <= 64 &&
+        (!('startAtMs' in data) || data.startAtMs is number) &&
+        (!('expiryAtMs' in data) || data.expiryAtMs is number) &&
+        (!('lastRedemptionId' in data) || (data.lastRedemptionId is string && data.lastRedemptionId.size() <= 128)) &&
+        (!('lastRedemptionUserId' in data) || (data.lastRedemptionUserId is string && data.lastRedemptionUserId.size() <= 128)) &&
+        (!('lastRedemptionOrderId' in data) || (data.lastRedemptionOrderId is string && data.lastRedemptionOrderId.size() <= 128)) &&
+        (!('lastRedemptionNumber' in data) || data.lastRedemptionNumber is number) &&
         data.active is bool &&
         (!('allowedEmail' in data) || (data.allowedEmail is string && data.allowedEmail.size() <= 256)) &&
         data.createdAt is timestamp &&
@@ -320,7 +344,7 @@ service cloud.firestore {
 
     function isValidVoucherRedemption(data) {
       return data.keys().hasAll(['id', 'voucherId', 'voucherCode', 'voucherType', 'userId', 'createdAt']) &&
-        data.keys().hasOnly(['id', 'voucherId', 'voucherCode', 'voucherType', 'userId', 'userEmail', 'orderId', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'voucherId', 'voucherCode', 'voucherType', 'userId', 'userEmail', 'orderId', 'redemptionNumber', 'createdAt']) &&
         isValidId(data.id) &&
         data.voucherId is string && data.voucherId.size() <= 128 &&
         data.voucherCode is string && data.voucherCode.size() <= 64 &&
@@ -328,7 +352,208 @@ service cloud.firestore {
         isValidId(data.userId) &&
         (!('userEmail' in data) || (data.userEmail is string && data.userEmail.size() <= 256)) &&
         (!('orderId' in data) || (data.orderId is string && data.orderId.size() <= 128)) &&
+        (!('redemptionNumber' in data) || (data.redemptionNumber is number && data.redemptionNumber >= 1)) &&
         data.createdAt is timestamp;
+    }
+
+    function discountVoucherUsageId(voucherId, userId) {
+      return voucherId + '_' + userId;
+    }
+
+    function voucherDocumentPath(voucherId) {
+      return /databases/$(database)/documents/vouchers/$(voucherId);
+    }
+
+    function voucherRedemptionDocumentPath(redemptionId) {
+      return /databases/$(database)/documents/voucher_redemptions/$(redemptionId);
+    }
+
+    function voucherUsageDocumentPath(voucherId, userId) {
+      return /databases/$(database)/documents/voucher_user_usage/$(discountVoucherUsageId(voucherId, userId));
+    }
+
+    function orderDocumentPath(orderId) {
+      return /databases/$(database)/documents/orders/$(orderId);
+    }
+
+    function isValidDiscountVoucherOrderUpdate(orderId) {
+      let voucherId = incoming().voucherId;
+      let slot = incoming().voucherRedemptionNumber;
+      let redemptionId = incoming().voucherRedemptionId;
+      let voucherBefore = get(voucherDocumentPath(voucherId)).data;
+      let voucherAfter = getAfter(voucherDocumentPath(voucherId)).data;
+      let redemptionAfter = getAfter(voucherRedemptionDocumentPath(redemptionId)).data;
+      let usageAfter = getAfter(voucherUsageDocumentPath(voucherId, request.auth.uid)).data;
+      let previousUsage = exists(voucherUsageDocumentPath(voucherId, request.auth.uid))
+        ? get(voucherUsageDocumentPath(voucherId, request.auth.uid)).data.count
+        : 0;
+      let discountLimit = voucherAfter.discountType == 'percentage'
+        ? (existing().originalPrice * voucherAfter.discountValue / 100)
+        : voucherAfter.discountValue;
+      return isSignedIn() &&
+        slot is number && slot >= 1 && slot % 1 == 0 &&
+        isValidId(voucherId) && isValidId(redemptionId) &&
+        isValidId(discountVoucherUsageId(voucherId, request.auth.uid)) &&
+        existing().status == 'pending_payment' &&
+        incoming().status == existing().status &&
+        !('voucherCode' in existing()) && !('voucherId' in existing()) &&
+        incoming().userId == request.auth.uid &&
+        incoming().originalPrice == existing().originalPrice &&
+        incoming().voucherCode == voucherAfter.code &&
+        voucherAfter.id == voucherId &&
+        voucherAfter.voucherType == 'discount' &&
+        voucherAfter.discountType in ['percentage', 'fixed'] &&
+        voucherAfter.discountValue is number &&
+        voucherAfter.active == true &&
+        voucherAfter.startAtMs is number && voucherAfter.startAtMs <= request.time.toMillis() &&
+        voucherAfter.expiryAtMs is number && voucherAfter.expiryAtMs >= request.time.toMillis() &&
+        voucherAfter.currentUsage == voucherBefore.currentUsage + 1 &&
+        voucherAfter.currentUsage <= voucherAfter.maxRedemptions &&
+        voucherAfter.maxRedemptions >= 1 &&
+        voucherAfter.maxPerUser >= slot &&
+        previousUsage + 1 == slot &&
+        usageAfter.id == discountVoucherUsageId(voucherId, request.auth.uid) &&
+        usageAfter.voucherId == voucherId &&
+        usageAfter.userId == request.auth.uid &&
+        usageAfter.count == slot &&
+        usageAfter.updatedAt == request.time &&
+        redemptionAfter.id == redemptionId &&
+        redemptionAfter.voucherId == voucherId &&
+        redemptionAfter.voucherCode == voucherAfter.code &&
+        redemptionAfter.voucherType == 'discount' &&
+        redemptionAfter.userId == request.auth.uid &&
+        redemptionAfter.orderId == orderId &&
+        redemptionAfter.redemptionNumber == slot &&
+        redemptionAfter.createdAt == request.time &&
+        voucherAfter.lastRedemptionId == redemptionId &&
+        voucherAfter.lastRedemptionUserId == request.auth.uid &&
+        voucherAfter.lastRedemptionOrderId == orderId &&
+        voucherAfter.lastRedemptionNumber == slot &&
+        voucherAfter.updatedAt == request.time &&
+        (voucherAfter.accessScope == 'full'
+          ? existing().accessScope == 'full'
+          : (existing().accessScope == 'class' &&
+             (!('classId' in voucherAfter) || voucherAfter.classId == existing().classId))) &&
+        (!('allowedEmail' in voucherAfter) || voucherAfter.allowedEmail == request.auth.token.email) &&
+        (!('minOrderAmount' in voucherAfter) || existing().originalPrice >= voucherAfter.minOrderAmount) &&
+        incoming().discountAmount is int &&
+        incoming().discountAmount >= 0 &&
+        incoming().discountAmount <= existing().originalPrice &&
+        incoming().discountAmount <= discountLimit &&
+        (!('maxDiscountAmount' in voucherAfter) ||
+          voucherAfter.maxDiscountAmount <= 0 ||
+          incoming().discountAmount <= voucherAfter.maxDiscountAmount) &&
+        incoming().finalAmount == existing().originalPrice - incoming().discountAmount &&
+        incoming().updatedAt == request.time;
+    }
+
+    function isValidDiscountVoucherCounterUpdate(voucherId) {
+      let userId = incoming().lastRedemptionUserId;
+      let orderId = incoming().lastRedemptionOrderId;
+      let slot = incoming().lastRedemptionNumber;
+      let redemptionId = incoming().lastRedemptionId;
+      let redemptionAfter = getAfter(voucherRedemptionDocumentPath(redemptionId)).data;
+      let usageAfter = getAfter(voucherUsageDocumentPath(voucherId, userId)).data;
+      let orderAfter = getAfter(orderDocumentPath(orderId)).data;
+      let previousUsage = exists(voucherUsageDocumentPath(voucherId, userId))
+        ? get(voucherUsageDocumentPath(voucherId, userId)).data.count
+        : 0;
+      return isSignedIn() &&
+        userId == request.auth.uid &&
+        slot is number && slot >= 1 && slot % 1 == 0 &&
+        isValidId(redemptionId) &&
+        incoming().currentUsage == existing().currentUsage + 1 &&
+        incoming().currentUsage <= incoming().maxRedemptions &&
+        incoming().maxPerUser >= slot &&
+        previousUsage + 1 == slot &&
+        incoming().startAtMs is number && incoming().startAtMs <= request.time.toMillis() &&
+        incoming().expiryAtMs is number && incoming().expiryAtMs >= request.time.toMillis() &&
+        incoming().active == true &&
+        incoming().lastRedemptionId == redemptionId &&
+        incoming().lastRedemptionUserId == userId &&
+        incoming().lastRedemptionOrderId == orderId &&
+        incoming().lastRedemptionNumber == slot &&
+        incoming().updatedAt == request.time &&
+        redemptionAfter.id == redemptionId &&
+        redemptionAfter.voucherId == voucherId &&
+        redemptionAfter.userId == userId &&
+        redemptionAfter.orderId == orderId &&
+        redemptionAfter.redemptionNumber == slot &&
+        redemptionAfter.voucherType == 'discount' &&
+        usageAfter.id == discountVoucherUsageId(voucherId, userId) &&
+        usageAfter.voucherId == voucherId &&
+        usageAfter.userId == userId &&
+        usageAfter.count == slot &&
+        orderAfter.userId == userId &&
+        orderAfter.status == 'pending_payment' &&
+        orderAfter.voucherId == voucherId &&
+        orderAfter.voucherCode == incoming().code &&
+        orderAfter.voucherRedemptionNumber == slot &&
+        orderAfter.voucherRedemptionId == redemptionId;
+    }
+
+    function isValidDiscountVoucherRedemption(redemptionId) {
+      let voucherId = incoming().voucherId;
+      let userId = incoming().userId;
+      let orderId = incoming().orderId;
+      let slot = incoming().redemptionNumber;
+      let voucherBefore = get(voucherDocumentPath(voucherId)).data;
+      let voucherAfter = getAfter(voucherDocumentPath(voucherId)).data;
+      let usageAfter = getAfter(voucherUsageDocumentPath(voucherId, userId)).data;
+      let orderAfter = getAfter(orderDocumentPath(orderId)).data;
+      let previousUsage = exists(voucherUsageDocumentPath(voucherId, userId))
+        ? get(voucherUsageDocumentPath(voucherId, userId)).data.count
+        : 0;
+      return incoming().id == redemptionId &&
+        isValidId(voucherId) &&
+        isValidId(discountVoucherUsageId(voucherId, userId)) &&
+        slot is number && slot >= 1 && slot % 1 == 0 &&
+        previousUsage + 1 == slot &&
+        voucherAfter.currentUsage == voucherBefore.currentUsage + 1 &&
+        voucherAfter.currentUsage <= voucherAfter.maxRedemptions &&
+        voucherAfter.lastRedemptionId == redemptionId &&
+        voucherAfter.lastRedemptionUserId == userId &&
+        voucherAfter.lastRedemptionOrderId == orderId &&
+        voucherAfter.lastRedemptionNumber == slot &&
+        usageAfter.count == slot &&
+        orderAfter.userId == userId &&
+        orderAfter.status == 'pending_payment' &&
+        orderAfter.voucherId == voucherId &&
+        orderAfter.voucherCode == incoming().voucherCode &&
+        orderAfter.voucherRedemptionNumber == slot &&
+        orderAfter.voucherRedemptionId == redemptionId &&
+        incoming().createdAt == request.time;
+    }
+
+    function isValidVoucherUserUsageMutation(usageId) {
+      let voucherId = incoming().voucherId;
+      let userId = incoming().userId;
+      let slot = incoming().count;
+      let voucherAfter = getAfter(voucherDocumentPath(voucherId)).data;
+      let redemptionId = voucherAfter.lastRedemptionId;
+      let orderId = getAfter(voucherRedemptionDocumentPath(redemptionId)).data.orderId;
+      let redemptionAfter = getAfter(voucherRedemptionDocumentPath(redemptionId)).data;
+      let orderAfter = getAfter(orderDocumentPath(orderId)).data;
+      let previousCount = exists(voucherUsageDocumentPath(voucherId, userId))
+        ? get(voucherUsageDocumentPath(voucherId, userId)).data.count
+        : 0;
+      return isSignedIn() &&
+        usageId == discountVoucherUsageId(voucherId, userId) &&
+        isValidId(redemptionId) &&
+        userId == request.auth.uid &&
+        slot is number && slot >= 1 && slot % 1 == 0 &&
+        slot == previousCount + 1 &&
+        slot <= voucherAfter.maxPerUser &&
+        voucherAfter.currentUsage <= voucherAfter.maxRedemptions &&
+        voucherAfter.lastRedemptionId == redemptionId &&
+        redemptionAfter.userId == userId &&
+        redemptionAfter.voucherId == voucherId &&
+        redemptionAfter.redemptionNumber == slot &&
+        orderAfter.userId == userId &&
+        orderAfter.voucherId == voucherId &&
+        orderAfter.voucherRedemptionNumber == slot &&
+        orderAfter.voucherRedemptionId == redemptionId &&
+        incoming().updatedAt == request.time;
     }
 
     function isValidExamSession(data) {
@@ -747,7 +972,14 @@ service cloud.firestore {
       allow create: if isValidId(orderId) && isSignedIn() && isValidOrder(incoming()) &&
         incoming().id == orderId &&
         incoming().userId == request.auth.uid &&
+        isValidOrderPlanPricing(incoming()) &&
         incoming().status == 'pending_payment' &&
+        incoming().discountAmount == 0 &&
+        incoming().finalAmount == incoming().originalPrice &&
+        !('voucherCode' in incoming()) &&
+        !('voucherId' in incoming()) &&
+        !('voucherRedemptionNumber' in incoming()) &&
+        !('voucherRedemptionId' in incoming()) &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time;
       allow update: if isValidId(orderId) && isValidOrder(incoming()) &&
@@ -756,7 +988,8 @@ service cloud.firestore {
         incoming().createdAt == existing().createdAt &&
         incoming().updatedAt == request.time && (
           isAdmin() ||
-          (isOwner(existing().userId) && existing().status in ['pending_payment', 'rejected'] && incoming().status == 'pending_verification' && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+          (isOwner(existing().userId) && existing().status in ['pending_payment', 'rejected'] && incoming().status == 'pending_verification' && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])) ||
+          (isOwner(existing().userId) && incoming().diff(existing()).affectedKeys().hasOnly(['discountAmount', 'finalAmount', 'voucherCode', 'voucherId', 'voucherRedemptionNumber', 'voucherRedemptionId', 'updatedAt']) && isValidDiscountVoucherOrderUpdate(orderId))
         );
       allow delete: if isValidId(orderId) && isRoot();
     }
@@ -809,7 +1042,8 @@ service cloud.firestore {
         incoming().createdAt == existing().createdAt &&
         incoming().updatedAt == request.time && (
           isAdmin() ||
-          (isSignedIn() && existing().active == true && incoming().currentUsage == existing().currentUsage + 1 && incoming().currentUsage <= existing().maxRedemptions && incoming().diff(existing()).affectedKeys().hasOnly(['currentUsage', 'updatedAt']))
+          (isSignedIn() && existing().voucherType == 'access' && existing().active == true && incoming().currentUsage == existing().currentUsage + 1 && incoming().currentUsage <= existing().maxRedemptions && incoming().diff(existing()).affectedKeys().hasOnly(['currentUsage', 'updatedAt'])) ||
+          (existing().voucherType == 'discount' && incoming().diff(existing()).affectedKeys().hasOnly(['currentUsage', 'lastRedemptionId', 'lastRedemptionUserId', 'lastRedemptionOrderId', 'lastRedemptionNumber', 'updatedAt']) && isValidDiscountVoucherCounterUpdate(voucherId))
         );
       allow delete: if isValidId(voucherId) && isRoot();
     }
@@ -820,9 +1054,35 @@ service cloud.firestore {
       allow create: if isValidId(redemptionId) && isSignedIn() && isValidVoucherRedemption(incoming()) &&
         incoming().id == redemptionId &&
         incoming().userId == request.auth.uid &&
-        incoming().createdAt == request.time;
+        incoming().createdAt == request.time &&
+        (incoming().voucherType == 'access' || (incoming().voucherType == 'discount' && isValidDiscountVoucherRedemption(redemptionId)));
       allow update: if false;
       allow delete: if isValidId(redemptionId) && isRoot();
+    }
+
+    match /voucher_user_usage/{usageId} {
+      // Only direct document reads are allowed; counters contain no private user data.
+      allow get: if isAdmin() || (isSignedIn() && (resource == null || existing().userId == request.auth.uid));
+      allow list: if isAdmin();
+      allow create: if isValidId(usageId) && isSignedIn() &&
+        incoming().keys().hasOnly(['id', 'voucherId', 'userId', 'count', 'createdAt', 'updatedAt']) &&
+        incoming().id == usageId &&
+        incoming().userId == request.auth.uid &&
+        incoming().count == 1 &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isValidVoucherUserUsageMutation(usageId);
+      allow update: if isValidId(usageId) && isSignedIn() &&
+        isOwner(existing().userId) &&
+        incoming().id == existing().id &&
+        incoming().voucherId == existing().voucherId &&
+        incoming().userId == existing().userId &&
+        incoming().count == existing().count + 1 &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['count', 'updatedAt']) &&
+        isValidVoucherUserUsageMutation(usageId);
+      allow delete: if false;
     }
 
     match /exam_sessions/{sessionId} {
@@ -1058,6 +1318,24 @@ service cloud.firestore {
         incoming().createdAt == request.time;
       allow update: if false;
       allow delete: if isValidId(attachmentId) && isRoot();
+    }    function canManageSupport() {
+      return isRoot() || (isSignedIn() &&
+        exists(/databases/$(database)/documents/user_roles/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/user_roles/$(request.auth.uid)).data.role == 'admin' &&
+        get(/databases/$(database)/documents/user_roles/$(request.auth.uid)).data.suspended == false &&
+        exists(/databases/$(database)/documents/admin_permissions/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/admin_permissions/$(request.auth.uid)).data.permissions.hasAny(['manage_support']));
+    }
+    match /support_conversations/{conversationId} {
+      allow create: if isSignedIn() && incoming().keys().hasOnly(['ownerId','ownerName','ownerEmail','status','lastMessage','lastMessageAt','createdAt','updatedAt']) && incoming().ownerId == request.auth.uid && incoming().ownerName is string && incoming().ownerName.size() <= 120 && incoming().ownerEmail == request.auth.token.email && incoming().status == 'open' && incoming().lastMessage is string && incoming().lastMessage.size() <= 160 && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow get, list: if isSignedIn() && (existing().ownerId == request.auth.uid || canManageSupport());
+      allow update: if isSignedIn() && (existing().ownerId == request.auth.uid || canManageSupport()) && incoming().diff(existing()).affectedKeys().hasOnly(['lastMessage','lastMessageAt','updatedAt','status']) && incoming().lastMessage is string && incoming().lastMessage.size() <= 160 && incoming().status in ['open','closed'] && incoming().updatedAt == request.time;
+      allow delete: if false;
+      match /messages/{messageId} {
+        allow get, list: if isSignedIn() && (get(/databases/$(database)/documents/support_conversations/$(conversationId)).data.ownerId == request.auth.uid || canManageSupport());
+        allow create: if isSignedIn() && incoming().keys().hasOnly(['senderId','senderRole','senderName','text','attachment','createdAt']) && incoming().senderId == request.auth.uid && incoming().senderRole in ['student','admin','root'] && incoming().senderName is string && incoming().senderName.size() <= 120 && incoming().text is string && incoming().text.size() <= 5000 && incoming().createdAt == request.time && ((incoming().senderRole == 'student' && get(/databases/$(database)/documents/support_conversations/$(conversationId)).data.ownerId == request.auth.uid) || (incoming().senderRole in ['admin','root'] && canManageSupport())) && (!('attachment' in incoming()) || (incoming().attachment is map && incoming().attachment.keys().hasOnly(['name','contentType','size','url','kind']) && incoming().attachment.name is string && incoming().attachment.name.size() <= 160 && incoming().attachment.contentType is string && incoming().attachment.contentType.size() <= 100 && incoming().attachment.size is number && incoming().attachment.size > 0 && incoming().attachment.size <= 31457280 && incoming().attachment.url is string && incoming().attachment.url.size() <= 2048 && incoming().attachment.kind in ['image','video','audio','file']));
+        allow update, delete: if false;
+      }
     }
   }
 }

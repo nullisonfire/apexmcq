@@ -763,11 +763,12 @@ export class SecurityEngine {
 
       // New device login from a different IP when user already has trusted devices -> Medium risk step-up flag
       const knownIps = new Set(userDevices.map((d) => d.lastSeenIp));
+      // A previously unseen browser/device key is a meaningful signal even when the
+      // network IP is familiar (shared Wi-Fi and VPNs make IP-only checks unreliable).
       const suspiciousNewDevice =
         isNewDevice &&
         hasPriorTrustedDevices &&
-        !params.isReauth &&
-        (!knownIps.has(params.ip) || signals.browserFamily === 'ScriptedClient');
+        !params.isReauth;
 
       const sessionId = generateSecureId('sess', 16);
       const expiresAt = new Date(now + state.config.sessionTtlMinutes * 60_000).toISOString();

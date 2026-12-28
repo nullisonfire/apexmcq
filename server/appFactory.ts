@@ -8,14 +8,12 @@ import { getApp, getApps, initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import nodemailer from 'nodemailer';
 import {
-  calculateVoucherDiscount,
   generateOrderNumber,
   gradeExamSubmission,
   selectExamQuestions,
   validateAccessVoucher,
 } from '../src/utils/platformLogic.ts';
-import { SEED_PLANS } from '../src/data/seedData.ts';
-import type { Question, SubscriptionScope, VoucherRecord } from '../src/types/platform.ts';
+import type { Question, VoucherRecord } from '../src/types/platform.ts';
 import { RateLimiterService } from './rateLimiter.ts';
 import {
   generateSecureId,
@@ -276,8 +274,7 @@ export function createApp(options: AppFactoryOptions = {}) {
   );
 
   // Authoritative server-side plan catalog bounds (merged with Firestore updates synced by Root)
-  const planCatalogMap = new Map(SEED_PLANS.map((p) => [p.id, p]));
-
+  
   // Server-side cache namespaces
   const serverCache = {
     questions: { version: 1, entries: 24, lastClearedAt: new Date().toISOString() },
@@ -318,8 +315,9 @@ export function createApp(options: AppFactoryOptions = {}) {
     res.setHeader('X-Request-Id', correlationId);
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('X-Frame-Options', 'DENY');
     res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
-    if (isProd || req.headers['x-forwarded-proto'] === 'https') {
+    if (isProd || req.secure) {
       res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
     }
     // CSP compatible with Firebase Auth popups, App Check / reCAPTCHA Enterprise, Google Fonts, Cloud Storage images, and AI Studio iframe preview
@@ -327,7 +325,7 @@ export function createApp(options: AppFactoryOptions = {}) {
       'Content-Security-Policy',
       [
         "default-src 'self'",
-        "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://apis.google.com https://www.gstatic.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://challenges.cloudflare.com",
+        "script-src 'self' 'unsafe-inline' https://apis.google.com https://www.gstatic.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://challenges.cloudflare.com",
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
         "font-src 'self' https://fonts.gstatic.com data:",
         "img-src 'self' data: blob: https://*.googleusercontent.com https://firebasestorage.googleapis.com https://*.firebasestorage.app https://www.gstatic.com",
@@ -335,12 +333,14 @@ export function createApp(options: AppFactoryOptions = {}) {
         "frame-src 'self' https://*.firebaseapp.com https://accounts.google.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://challenges.cloudflare.com",
         "object-src 'none'",
         "base-uri 'self'",
+        "form-action 'self'",
+        "frame-ancestors 'none'",
       ].join('; ')
     );
 
     // Explicit CORS verification for /api/*
     const origin = typeof req.headers.origin === 'string' ? req.headers.origin.replace(/\/+$/, '') : '';
-    const hostOrigin = req.headers.host ? `${req.headers['x-forwarded-proto'] || req.protocol}://${req.headers.host}` : '';
+    const hostOrigin = req.headers.host ? `${req.protocol}://${req.headers.host}` : '';
     const isSameOrigin = Boolean(origin && hostOrigin && origin === hostOrigin);
     const isAllowedOrigin = Boolean(origin && (isSameOrigin || configuredOrigins.has(origin)));
 
@@ -1488,6 +1488,8 @@ export function createApp(options: AppFactoryOptions = {}) {
   // FINANCIAL, ORDER, PAYMENT & VOUCHER SECURITY ENDPOINTS
   // ============================================================================
 
+  // Discount vouchers are now applied atomically by the authenticated Firestore client SDK.
+
   app.post(
     '/api/orders/calculate',
     applyRateLimit('financial'),
@@ -1495,74 +1497,26 @@ export function createApp(options: AppFactoryOptions = {}) {
     (req: AuthedRequest, res: Response) => {
       const caller = req.caller!;
       const body = (req.body || {}) as {
-        planId?: string;
         planPrice?: number;
         promotionalPrice?: number;
-        accessScope?: SubscriptionScope;
-        classId?: string;
-        voucher?: VoucherRecord | null;
-        userRedemptionCount?: number;
       };
 
-      // Authoritative catalog check: if planId matches known plan, enforce server price — prevent ৳0 tampering!
-      const catalogPlan = body.planId ? planCatalogMap.get(body.planId) : undefined;
-      let authoritativePrice = typeof body.planPrice === 'number' ? body.planPrice : -1;
-      let authoritativePromo = body.promotionalPrice;
-
-      if (catalogPlan) {
-        if (typeof body.planPrice === 'number' && body.planPrice < catalogPlan.price) {
-          engine.logEvent({
-            correlationId: req.correlationId || 'req',
-            actorUid: caller.uid,
-            actorEmail: caller.email,
-            ip: req.clientIp || 'unknown',
-            endpoint: req.path,
-            method: req.method,
-            eventType: 'financial_tamper_detected',
-            severity: 'high',
-            actionTaken: `Rejected tampered planPrice (${body.planPrice}) vs authoritative price (${catalogPlan.price})`,
-            metadata: { planId: catalogPlan.id },
-          });
-          return res.status(400).json({
-            error: 'Order price mismatch detected against authoritative plan catalog.',
-            code: 'PRICE_TAMPER_REJECTED',
-          });
-        }
-        authoritativePrice = catalogPlan.price;
-        authoritativePromo = catalogPlan.promotionalPrice;
-      }
-
-      if (!Number.isFinite(authoritativePrice) || authoritativePrice <= 0) {
+      // Firestore Security Rules verify this requested base price against the stored plan.
+      const requestedPrice = typeof body.planPrice === 'number' ? body.planPrice : -1;
+      const requestedPromo = body.promotionalPrice;
+      if (!Number.isFinite(requestedPrice) || requestedPrice <= 0) {
         return res.status(400).json({ error: 'Invalid subscription plan price.' });
       }
 
       const basePrice =
-        typeof authoritativePromo === 'number' &&
-        authoritativePromo >= 0 &&
-        authoritativePromo < authoritativePrice
-          ? authoritativePromo
-          : authoritativePrice;
+        typeof requestedPromo === 'number' &&
+        requestedPromo >= 0 &&
+        requestedPromo < requestedPrice
+          ? requestedPromo
+          : requestedPrice;
 
-      let discountAmount = 0;
-      let finalAmount = basePrice;
-      let voucherError: string | undefined;
-
-      if (body.voucher) {
-        const evaluation = calculateVoucherDiscount(
-          body.voucher,
-          basePrice,
-          body.accessScope || catalogPlan?.accessScope || 'class',
-          body.classId || catalogPlan?.classId,
-          Math.max(0, Number(body.userRedemptionCount) || 0),
-          caller.email
-        );
-        if (!evaluation.valid) {
-          voucherError = evaluation.error;
-        } else {
-          discountAmount = evaluation.discountAmount;
-          finalAmount = Math.max(0, evaluation.finalAmount);
-        }
-      }
+      const discountAmount = 0;
+      const finalAmount = basePrice;
 
       // Cryptographically unpredictable order number
       const randomHex = crypto.randomBytes(4).toString('hex').toUpperCase();
@@ -1574,7 +1528,6 @@ export function createApp(options: AppFactoryOptions = {}) {
         originalPrice: basePrice,
         discountAmount,
         finalAmount,
-        voucherError,
         orderSignature,
         calculatedAt: new Date().toISOString(),
       });

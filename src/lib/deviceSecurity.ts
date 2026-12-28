@@ -22,6 +22,7 @@ interface StoredDeviceIdentity {
 }
 
 let cachedIdentity: StoredDeviceIdentity | null = null;
+let identityInitialization: Promise<StoredDeviceIdentity | null> | null = null;
 let inMemorySessionId: string | null = null;
 let activeCompromiseListener:
   | ((payload: CompromisedSessionAlert) => void)
@@ -129,18 +130,28 @@ async function readStoredIdentity(): Promise<StoredDeviceIdentity | null> {
   });
 }
 
-async function persistIdentity(identity: StoredDeviceIdentity): Promise<void> {
+async function persistIdentity(identity: StoredDeviceIdentity): Promise<boolean> {
   const db = await openKeyDb();
-  if (!db) return;
+  if (!db) return false;
   return new Promise((resolve) => {
     try {
       const tx = db.transaction(STORE_NAME, 'readwrite');
-      const store = tx.objectStore(STORE_NAME);
-      store.put(identity);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => resolve();
+      tx.objectStore(STORE_NAME).put(identity);
+      tx.oncomplete = () => {
+        db.close();
+        resolve(true);
+      };
+      tx.onerror = () => {
+        db.close();
+        resolve(false);
+      };
+      tx.onabort = () => {
+        db.close();
+        resolve(false);
+      };
     } catch {
-      resolve();
+      db.close();
+      resolve(false);
     }
   });
 }
@@ -148,39 +159,17 @@ async function persistIdentity(identity: StoredDeviceIdentity): Promise<void> {
 /**
  * Loads or generates a persistent non-exportable WebCrypto ECDSA P-256 device identity.
  */
-export async function getOrCreateDeviceIdentity(): Promise<{
-  deviceId: string;
-  publicKeyJwk: JsonWebKey;
-  privateKey: CryptoKey;
-} | null> {
-  if (cachedIdentity) {
-    return {
-      deviceId: cachedIdentity.deviceId,
-      publicKeyJwk: cachedIdentity.publicKeyJwk,
-      privateKey: cachedIdentity.privateKey,
-    };
-  }
-
-  if (typeof crypto === 'undefined' || !crypto.subtle) {
-    return null;
-  }
+async function initializeDeviceIdentityUnlocked(): Promise<StoredDeviceIdentity | null> {
+  if (typeof crypto === 'undefined' || !crypto.subtle) return null;
 
   const existing = await readStoredIdentity();
-  if (existing) {
-    cachedIdentity = existing;
-    return {
-      deviceId: existing.deviceId,
-      publicKeyJwk: existing.publicKeyJwk,
-      privateKey: existing.privateKey,
-    };
-  }
+  if (existing) return existing;
 
   const keyPair = await crypto.subtle.generateKey(
     { name: 'ECDSA', namedCurve: 'P-256' },
-    false, // Non-exportable private key
+    false,
     ['sign', 'verify']
   );
-
   const publicKeyJwk = await crypto.subtle.exportKey('jwk', keyPair.publicKey);
   const created: StoredDeviceIdentity = {
     id: RECORD_KEY,
@@ -191,13 +180,57 @@ export async function getOrCreateDeviceIdentity(): Promise<{
     createdAt: new Date().toISOString(),
   };
 
-  cachedIdentity = created;
-  await persistIdentity(created);
+  // Never cache an identity that IndexedDB failed to persist: it would change on
+  // reload and no longer match the device registered to the server session.
+  const saved = await persistIdentity(created);
+  if (!saved) return null;
 
+  return (await readStoredIdentity()) || null;
+}
+
+async function initializeDeviceIdentity(): Promise<StoredDeviceIdentity | null> {
+  if (typeof navigator !== 'undefined' && 'locks' in navigator) {
+    const lockManager = (navigator as Navigator & {
+      locks?: { request<T>(name: string, callback: () => Promise<T>): Promise<T> };
+    }).locks;
+    if (lockManager) {
+      return lockManager.request('apexmcq-device-identity-v1', initializeDeviceIdentityUnlocked);
+    }
+  }
+
+  // Fallback for browsers without Web Locks: re-read the persisted winner after
+  // writing, and fail closed if storage cannot confirm a durable identity.
+  return initializeDeviceIdentityUnlocked();
+}
+
+/**
+ * Uses one shared initialization promise so simultaneous API requests cannot
+ * generate competing device identities during first-time IndexedDB setup.
+ */
+export async function getOrCreateDeviceIdentity(): Promise<{
+  deviceId: string;
+  publicKeyJwk: JsonWebKey;
+  privateKey: CryptoKey;
+} | null> {
+  if (!cachedIdentity) {
+    if (!identityInitialization) {
+      identityInitialization = initializeDeviceIdentity()
+        .then((identity) => {
+          cachedIdentity = identity;
+          return identity;
+        })
+        .finally(() => {
+          identityInitialization = null;
+        });
+    }
+    await identityInitialization;
+  }
+
+  if (!cachedIdentity) return null;
   return {
-    deviceId: created.deviceId,
-    publicKeyJwk: created.publicKeyJwk,
-    privateKey: created.privateKey,
+    deviceId: cachedIdentity.deviceId,
+    publicKeyJwk: cachedIdentity.publicKeyJwk,
+    privateKey: cachedIdentity.privateKey,
   };
 }
 

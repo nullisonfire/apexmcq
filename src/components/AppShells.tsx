@@ -1,4 +1,6 @@
-import React, { useState } from 'react';
+import { LocalizedText as L } from './LocalizedText';
+import { translateUiText, useAppLanguage } from '../lib/i18n';
+import React, { useEffect, useState } from 'react';
 import {
   BarChart3,
   Bell,
@@ -8,7 +10,9 @@ import {
   GraduationCap,
   Heart,
   History,
+  Headphones,
   LayoutDashboard,
+  Languages,
   LogOut,
   Menu,
   Moon,
@@ -24,8 +28,38 @@ import {
 import { usePlatform } from '../context/PlatformContext';
 import { SlideDrawer } from './DesignSystem';
 
+
+export function PorikkhaBrand({ compact = false }: { compact?: boolean }) {
+  return (
+    <span className="inline-flex min-w-0 items-center gap-2.5 text-left">
+      <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#142b52] via-[#1d3c70] to-[#2563eb] text-white shadow-lg shadow-blue-950/20">
+        <GraduationCap className="absolute right-1 top-0.5 h-4 w-4 text-teal-300" />
+        <span className="pt-1 text-base font-black tracking-tight">PG</span>
+      </span>
+      {!compact && <span className="min-w-0 leading-tight"><span className="block truncate text-[15px] font-extrabold text-[#142b52] dark:text-white">পরীক্ষা ঘর</span><span className="block text-[9px] font-bold uppercase tracking-[.2em] text-slate-500 dark:text-slate-400">PORIKKHA GHOR</span></span>}
+    </span>
+  );
+}
+
+export function LanguageToggle() {
+  const [language, setLanguage] = useState<'bn' | 'en'>(() => {
+    try { return window.localStorage.getItem('porikkha-language') === 'en' ? 'en' : 'bn'; } catch { return 'bn'; }
+  });
+  useEffect(() => { document.documentElement.lang = language; }, [language]);
+  const toggle = () => {
+    const next = language === 'bn' ? 'en' : 'bn';
+    setLanguage(next);
+    try { window.localStorage.setItem('porikkha-language', next); } catch { /* optional preference */ }
+    document.documentElement.lang = next;
+    window.dispatchEvent(new CustomEvent('porikkha-language-change', { detail: next }));
+  };
+  return <button type="button" onClick={toggle} aria-label="Change language" title="Change language" className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-white/70 px-3 text-xs font-bold text-[#1d3c70] transition hover:border-blue-300 hover:bg-blue-50 dark:bg-slate-900/70 dark:text-blue-300 dark:hover:bg-slate-800"><Languages className="h-4 w-4" />{language === 'bn' ? 'EN' : 'বাংলা'}</button>;
+}
+
 export function PublicHeader() {
   const { path, navigate, firebaseUser, role, settings, theme, toggleTheme } = usePlatform();
+  const language = useAppLanguage();
+  const t = (value: string) => translateUiText(value, language);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const go = (to: string) => {
@@ -42,8 +76,8 @@ export function PublicHeader() {
 
   return (
     <>
-      <header className="sticky top-0 z-30 bg-white/92 dark:bg-[#090e1a]/92 backdrop-blur-md border-b border-[var(--border-hairline)]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-4 sm:gap-8">
+      <header className="sticky top-0 z-40 border-b border-[var(--border-hairline)] bg-white/90 shadow-sm shadow-slate-900/[0.02] backdrop-blur-xl dark:bg-[#09142a]/90">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-4 sm:gap-8">
           {/* Zone 1: Brand wordmark only */}
           <a
             href="/"
@@ -53,7 +87,7 @@ export function PublicHeader() {
             }}
             className="text-base sm:text-lg font-extrabold font-display tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap shrink-0"
           >
-            {settings.platformName}
+            <PorikkhaBrand />
           </a>
 
           {/* Zone 2: 4 concise single-line nav links */}
@@ -78,7 +112,7 @@ export function PublicHeader() {
                       : 'hover:text-sky-700 dark:hover:text-sky-400'
                   }`}
                 >
-                  {link.label}
+                  {t(link.label)}
                 </a>
               );
             })}
@@ -86,6 +120,7 @@ export function PublicHeader() {
 
           {/* Zone 3: Theme toggle (desktop) + Primary CTA + mobile drawer button */}
           <div className="flex items-center gap-2 shrink-0">
+            <LanguageToggle />
             <button
               type="button"
               onClick={toggleTheme}
@@ -112,7 +147,7 @@ export function PublicHeader() {
             <button
               type="button"
               onClick={() => go(firebaseUser ? '/dashboard' : '/login')}
-              className="min-h-[38px] sm:min-h-[40px] px-3.5 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-sky-700 hover:bg-sky-800 text-white transition-colors whitespace-nowrap shrink-0 press-subtle cursor-pointer"
+              className="min-h-[38px] sm:min-h-[40px] px-3.5 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-[#1d3c70] hover:bg-blue-700 text-white shadow-md shadow-blue-950/15 transition-all whitespace-nowrap shrink-0 press-subtle cursor-pointer"
             >
               {firebaseUser ? 'Dashboard' : 'Sign In'}
             </button>
@@ -132,7 +167,7 @@ export function PublicHeader() {
       <SlideDrawer
         open={mobileOpen}
         onClose={() => setMobileOpen(false)}
-        title={settings.platformName}
+        title="পরীক্ষা ঘর"
         footerContent={
           <div className="space-y-2">
             <button
@@ -140,7 +175,7 @@ export function PublicHeader() {
               onClick={toggleTheme}
               className="w-full min-h-[44px] flex items-center justify-between px-3 rounded-lg border border-[var(--border-hairline)] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
             >
-              <span>Appearance</span>
+              <span><L>Appearance</L></span>
               <span className="inline-flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
                 {theme === 'dark' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
                 {theme === 'dark' ? 'Light' : 'Dark'}
@@ -187,7 +222,7 @@ export function PublicHeader() {
                 className="w-full min-h-[44px] flex items-center gap-2.5 px-3.5 py-2.5 text-sm font-medium text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 rounded-lg cursor-pointer"
               >
                 <Shield className="w-4 h-4 shrink-0" />
-                <span>Admin Console</span>
+                <span><L>Admin Console</L></span>
               </button>
               {role === 'root' && (
                 <button
@@ -196,7 +231,7 @@ export function PublicHeader() {
                   className="w-full min-h-[44px] flex items-center gap-2.5 px-3.5 py-2.5 text-sm font-medium text-amber-800 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/40 rounded-lg cursor-pointer"
                 >
                   <ShieldAlert className="w-4 h-4 shrink-0" />
-                  <span>Root Console</span>
+                  <span><L>Root Console</L></span>
                 </button>
               )}
             </div>
@@ -213,9 +248,7 @@ export function PublicFooter() {
     <footer className="border-t border-[var(--border-hairline)] bg-[var(--bg-surface)] mt-16 sm:mt-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
         <div>
-          <p className="text-base font-bold font-display text-slate-900 dark:text-slate-100">
-            {settings.platformName}
-          </p>
+          <PorikkhaBrand />
           <p className="text-sm text-slate-600 dark:text-slate-400 mt-1 max-w-md leading-relaxed">
             Structured MCQ preparation for Classes 1–12, SSC, HSC, and open Free Exams.
           </p>
@@ -285,6 +318,8 @@ export function StudentShell({
     firebaseUser,
     settings,
   } = usePlatform();
+  const language = useAppLanguage();
+  const t = (value: string) => translateUiText(value, language);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [collapsed, setCollapsed] = useState<boolean>(() => {
     try {
@@ -323,6 +358,7 @@ export function StudentShell({
     { label: 'Redeem Voucher', to: '/redeem-voucher', group: 'Access & Account', icon: Ticket },
     { label: 'Notifications', to: '/notifications', group: 'Access & Account', icon: Bell, count: unreadCount },
     { label: 'Security & Sessions', to: '/security', group: 'Access & Account', icon: Shield },
+    { label: 'Live Support', to: '/support', group: 'Access & Account', icon: Headphones },
     { label: 'Profile', to: '/profile', group: 'Access & Account', icon: User },
   ];
 
@@ -353,14 +389,14 @@ export function StudentShell({
           collapsed ? 'w-[72px]' : 'w-64'
         }`}
       >
-        <div className="h-15 px-3.5 flex items-center justify-between border-b border-[var(--border-hairline)]">
+        <div className="h-[72px] px-3.5 flex items-center justify-between border-b border-[var(--border-hairline)] bg-gradient-to-r from-[#142b52]/[0.04] to-teal-500/[0.04]">
           {!collapsed && (
             <button
               type="button"
               onClick={() => handleNav('/')}
               className="text-base font-extrabold font-display tracking-tight text-slate-900 dark:text-slate-100 truncate pl-1 cursor-pointer"
             >
-              {settings.platformName}
+              <PorikkhaBrand />
             </button>
           )}
           <button
@@ -378,7 +414,7 @@ export function StudentShell({
           {groups.map((grp) => {
             const items = navItems.filter((item) => item.group === grp);
             return (
-              <div key={grp} className="space-y-0.5">
+              <div key={t(grp)} className="space-y-0.5">
                 {!collapsed && (
                   <p className="px-3 pb-1 text-[11px] font-medium text-slate-400 dark:text-slate-500">
                     {grp}
@@ -404,7 +440,7 @@ export function StudentShell({
                     >
                       <span className="flex items-center gap-2.5 truncate">
                         <Icon className="w-4 h-4 shrink-0" />
-                        {!collapsed && <span className="truncate">{item.label}</span>}
+                        {!collapsed && <span className="truncate">{t(item.label)}</span>}
                       </span>
                       {!collapsed && item.count ? (
                         <span className="font-mono tabular-nums text-xs font-semibold text-sky-700 dark:text-sky-400">
@@ -440,7 +476,7 @@ export function StudentShell({
                 } py-2 rounded-lg text-sm font-medium text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 cursor-pointer`}
               >
                 <Shield className="w-4 h-4 shrink-0" />
-                {!collapsed && <span>Admin Console</span>}
+                {!collapsed && <span><L>Admin Console</L></span>}
               </button>
               {role === 'root' && (
                 <button
@@ -452,7 +488,7 @@ export function StudentShell({
                   } py-2 rounded-lg text-sm font-medium text-amber-800 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/40 cursor-pointer`}
                 >
                   <ShieldAlert className="w-4 h-4 shrink-0" />
-                  {!collapsed && <span>Root Console</span>}
+                  {!collapsed && <span><L>Root Console</L></span>}
                 </button>
               )}
             </div>
@@ -481,7 +517,7 @@ export function StudentShell({
                 } py-2 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer`}
               >
                 <LogOut className="w-4 h-4 shrink-0" />
-                {!collapsed && <span>Sign Out</span>}
+                {!collapsed && <span><L>Sign Out</L></span>}
               </button>
             </>
           ) : (
@@ -521,7 +557,7 @@ export function StudentShell({
                 className="w-full min-h-[44px] flex items-center gap-2 px-3 rounded-lg border border-[var(--border-hairline)] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
               >
                 <LogOut className="w-4 h-4" />
-                <span>Sign Out</span>
+                <span><L>Sign Out</L></span>
               </button>
             </div>
           ) : (
@@ -559,7 +595,7 @@ export function StudentShell({
                     >
                       <span className="flex items-center gap-2.5 truncate">
                         <Icon className="w-4 h-4 shrink-0" />
-                        <span className="truncate">{item.label}</span>
+                        <span className="truncate">{t(item.label)}</span>
                       </span>
                       {item.count ? (
                         <span className="font-mono tabular-nums text-xs font-semibold text-sky-700 dark:text-sky-400">
@@ -575,14 +611,14 @@ export function StudentShell({
 
           {(role === 'admin' || role === 'root') && (
             <div className="pt-3 border-t border-[var(--border-hairline)] space-y-1">
-              <p className="px-3 pb-1 text-[11px] font-medium text-slate-400">Management Consoles</p>
+              <p className="px-3 pb-1 text-[11px] font-medium text-slate-400"><L>Management Consoles</L></p>
               <button
                 type="button"
                 onClick={() => handleNav('/admin')}
                 className="w-full min-h-[44px] flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 cursor-pointer"
               >
                 <Shield className="w-4 h-4" />
-                <span>Admin Console</span>
+                <span><L>Admin Console</L></span>
               </button>
               {role === 'root' && (
                 <button
@@ -591,7 +627,7 @@ export function StudentShell({
                   className="w-full min-h-[44px] flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium text-amber-800 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/40 cursor-pointer"
                 >
                   <ShieldAlert className="w-4 h-4" />
-                  <span>Root Console</span>
+                  <span><L>Root Console</L></span>
                 </button>
               )}
             </div>
@@ -602,7 +638,7 @@ export function StudentShell({
       {/* Main Content Column */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Compact Header (48px mobile / 60px desktop to maximize study canvas) */}
-        <header className="h-12 sm:h-15 sticky top-0 z-20 bg-white/92 dark:bg-[#0f172a]/92 backdrop-blur-md border-b border-[var(--border-hairline)] px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
+        <header className="h-[64px] sticky top-0 z-20 bg-white/90 dark:bg-[#0f172a]/90 backdrop-blur-xl border-b border-[var(--border-hairline)] px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-3 shadow-sm shadow-slate-900/[0.02]">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
@@ -625,6 +661,7 @@ export function StudentShell({
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            <LanguageToggle />
             {actions}
             <button
               type="button"
@@ -638,8 +675,10 @@ export function StudentShell({
         </header>
 
         <main
+          key={path}
           id="main-content"
-          className="flex-1 p-4 sm:p-6 lg:p-8 pb-22 lg:pb-8 max-w-6xl w-full mx-auto animate-fade-in"
+          data-page-motion
+          className="flex-1 p-4 sm:p-6 lg:p-8 pb-22 lg:pb-8 max-w-7xl w-full mx-auto animate-fade-in"
         >
           {children}
         </main>
@@ -667,7 +706,7 @@ export function StudentShell({
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0" />
-                <span className="truncate max-w-full px-0.5">{tab.label}</span>
+                <span className="truncate max-w-full px-0.5">{t(tab.label)}</span>
               </button>
             );
           })}
@@ -678,7 +717,7 @@ export function StudentShell({
             className="flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 cursor-pointer relative"
           >
             <Menu className="w-4 h-4 shrink-0" />
-            <span>More</span>
+            <span><L>More</L></span>
             {unreadCount > 0 && (
               <span
                 aria-label={`${unreadCount} unread notifications`}

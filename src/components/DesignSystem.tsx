@@ -1,3 +1,4 @@
+import { LocalizedText as L } from './LocalizedText';
 import React, { useEffect } from 'react';
 import { Loader2, WifiOff, X } from 'lucide-react';
 import { useOnlineStatus } from '../lib/motion';
@@ -155,7 +156,7 @@ export function SegmentedControl<T extends string>({
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
-            <span>{opt.label}</span>
+            <span><L>{opt.label}</L></span>
             {typeof opt.count === 'number' && (
               <span className="ml-1.5 font-mono tabular-nums text-[11px] opacity-75">
                 {opt.count}
@@ -202,7 +203,7 @@ export function StatusIndicator({
   return (
     <span className={`inline-flex items-center gap-1.5 text-xs font-semibold ${TONE_TEXT[tone]} ${className}`}>
       <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${TONE_DOT[tone]}`} aria-hidden="true" />
-      <span>{label}</span>
+      <span><L>{label}</L></span>
     </span>
   );
 }

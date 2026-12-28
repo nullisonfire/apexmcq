@@ -662,6 +662,8 @@ export const SEED_VOUCHERS: VoucherRecord[] = [
     currentUsage: 14,
     startDate: '2026-01-01T00:00:00.000Z',
     expiryDate: '2027-12-31T23:59:59.000Z',
+    startAtMs: Date.parse('2026-01-01T00:00:00.000Z'),
+    expiryAtMs: Date.parse('2027-12-31T23:59:59.000Z'),
     active: true,
     createdAt: SEED_TIME,
     updatedAt: SEED_TIME,

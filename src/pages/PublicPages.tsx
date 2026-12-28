@@ -1,3 +1,4 @@
+import { LocalizedText as L } from '../components/LocalizedText';
 import React, { useState } from 'react';
 import {
   ArrowRight,
@@ -92,11 +93,11 @@ export function LandingPage() {
 
               <div className="mt-8 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
                 <Button size="lg" onClick={() => navigate('/classes/free-exam')}>
-                  <span>Take Free Exam Now</span>
+                  <span><L>Take Free Exam Now</L></span>
                   <ArrowRight className="w-4 h-4" />
                 </Button>
                 <Button size="lg" variant="secondary" onClick={() => navigate('/classes')}>
-                  <span>Browse All Classes</span>
+                  <span><L>Browse All Classes</L></span>
                 </Button>
               </div>
             </div>
@@ -231,7 +232,7 @@ export function LandingPage() {
                 <div>
                   <div className="flex items-center gap-2 text-slate-900 dark:text-slate-100 font-semibold text-sm mb-1.5">
                     <BookOpenCheck className="w-4 h-4 text-sky-700 dark:text-sky-400 shrink-0" />
-                    <span>Previous Wrong Questions Engine</span>
+                    <span><L>Previous Wrong Questions Engine</L></span>
                   </div>
                   <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
                     Every incorrect response is tracked per chapter. Launch targeted retry sessions until you achieve mastery.
@@ -240,7 +241,7 @@ export function LandingPage() {
                 <div>
                   <div className="flex items-center gap-2 text-slate-900 dark:text-slate-100 font-semibold text-sm mb-1.5">
                     <Sparkles className="w-4 h-4 text-sky-700 dark:text-sky-400 shrink-0" />
-                    <span>Gemini AI Question Extraction</span>
+                    <span><L>Gemini AI Question Extraction</L></span>
                   </div>
                   <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
                     Authorized admins paste raw Bengali/English exam sheets, review AI-flagged ambiguities, and publish with approval.
@@ -249,7 +250,7 @@ export function LandingPage() {
                 <div>
                   <div className="flex items-center gap-2 text-slate-900 dark:text-slate-100 font-semibold text-sm mb-1.5">
                     <ShieldCheck className="w-4 h-4 text-sky-700 dark:text-sky-400 shrink-0" />
-                    <span>Granular 29-Permission RBAC</span>
+                    <span><L>Granular 29-Permission RBAC</L></span>
                   </div>
                   <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
                     Root controls every Admin privilege independently with full tamper-resistant audit logs and device-bound session security.
@@ -258,7 +259,7 @@ export function LandingPage() {
                 <div>
                   <div className="flex items-center gap-2 text-slate-900 dark:text-slate-100 font-semibold text-sm mb-1.5">
                     <Layers className="w-4 h-4 text-sky-700 dark:text-sky-400 shrink-0" />
-                    <span>Class-Specific & Full Subscriptions</span>
+                    <span><L>Class-Specific & Full Subscriptions</L></span>
                   </div>
                   <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
                     Purchase a single class or full-platform access with manual bKash/Nagad/Bank verification and voucher codes.
@@ -347,15 +348,15 @@ export function LandingPage() {
                     <ul className="mt-5 space-y-2 text-xs text-slate-600 dark:text-slate-400">
                       <li className="flex items-center gap-2">
                         <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                        <span>Unlimited Practice & Exam Mode attempts</span>
+                        <span><L>Unlimited Practice & Exam Mode attempts</L></span>
                       </li>
                       <li className="flex items-center gap-2">
                         <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                        <span>Previous Wrong Questions & Favourites engine</span>
+                        <span><L>Previous Wrong Questions & Favourites engine</L></span>
                       </li>
                       <li className="flex items-center gap-2">
                         <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                        <span>Server-calculated pricing & verified activation</span>
+                        <span><L>Server-calculated pricing & verified activation</L></span>
                       </li>
                     </ul>
                   </div>
@@ -397,8 +398,8 @@ export function LoginPage() {
 
           {!firebaseStatus.configured && (
             <div className="mt-5 p-4 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-xs text-rose-800 dark:text-rose-200">
-              <p className="font-semibold mb-1">Firebase Configuration Required</p>
-              <p>Firebase credentials are missing. Configure `firebase-applet-config.json` and enable Google Sign-In before authenticating.</p>
+              <p className="font-semibold mb-1"><L>Firebase Configuration Required</L></p>
+              <p><L>Firebase credentials are missing. Configure `firebase-applet-config.json` and enable Google Sign-In before authenticating.</L></p>
             </div>
           )}
 
@@ -420,7 +421,7 @@ export function LoginPage() {
               className="mt-6"
             >
               <Lock className="w-4 h-4" />
-              <span>Continue with Google</span>
+              <span><L>Continue with Google</L></span>
             </Button>
           )}
 
@@ -600,7 +601,7 @@ export function ContactPage() {
                     className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
                   />
                 </div>
-                <Button type="submit">Submit Inquiry</Button>
+                <Button type="submit"><L>Submit Inquiry</L></Button>
               </form>
             )}
           </div>
@@ -612,23 +613,23 @@ export function ContactPage() {
             Firebase, Gemini & Deployment Setup Guide
           </h2>
           <p className="text-sm text-slate-600 dark:text-slate-400 mt-1.5">
-            Secrets remain strictly in server environment variables (<code className="font-mono text-xs px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200">.env</code>), while all editable business settings live in Firestore.
+            Secrets remain strictly in server environment variables (<code className="font-mono text-xs px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200"><L>.env</L></code>), while all editable business settings live in Firestore.
           </p>
           <div className="mt-6 grid md:grid-cols-3 gap-6 text-sm">
             <div>
-              <h3 className="font-semibold text-slate-900 dark:text-slate-100 mb-1.5">1. Firebase Auth & Firestore</h3>
+              <h3 className="font-semibold text-slate-900 dark:text-slate-100 mb-1.5"><L>1. Firebase Auth & Firestore</L></h3>
               <p className="text-slate-600 dark:text-slate-400 leading-relaxed break-words">
                 Provisioned project: <span className="font-mono text-xs">{FIREBASE_META.projectId}</span>, Database: <span className="font-mono text-xs">{FIREBASE_META.firestoreDatabaseId}</span>. Google Sign-In and deployed Firestore Security Rules enforce owner isolation and RBAC.
               </p>
             </div>
             <div>
-              <h3 className="font-semibold text-slate-900 dark:text-slate-100 mb-1.5">2. Root Bootstrap & Secrets</h3>
+              <h3 className="font-semibold text-slate-900 dark:text-slate-100 mb-1.5"><L>2. Root Bootstrap & Secrets</L></h3>
               <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
-                Set <span className="font-mono text-xs">INITIAL_ROOT_EMAILS</span>, <span className="font-mono text-xs">GEMINI_API_KEY</span>, and optional <span className="font-mono text-xs">SMTP_*</span> credentials in server secrets. Never expose private keys to the client bundle.
+                Set <span className="font-mono text-xs"><L>INITIAL_ROOT_EMAILS</L></span>, <span className="font-mono text-xs"><L>GEMINI_API_KEY</L></span>, and optional <span className="font-mono text-xs"><L>SMTP_*</L></span> credentials in server secrets. Never expose private keys to the client bundle.
               </p>
             </div>
             <div>
-              <h3 className="font-semibold text-slate-900 dark:text-slate-100 mb-1.5">3. Firebase Cloud Storage</h3>
+              <h3 className="font-semibold text-slate-900 dark:text-slate-100 mb-1.5"><L>3. Firebase Cloud Storage</L></h3>
               <p className="text-slate-600 dark:text-slate-400 leading-relaxed break-words">
                 Bucket <span className="font-mono text-xs">{FIREBASE_META.storageBucket}</span> stores optional manual payment receipts, question diagrams, and user avatars.
               </p>

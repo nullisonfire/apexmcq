@@ -1,3 +1,4 @@
+import { LocalizedText as L } from '../components/LocalizedText';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   CheckCircle2,
@@ -13,6 +14,7 @@ import { EmptyState } from '../components/CommonUI';
 import { Button, SegmentedControl, StatusIndicator } from '../components/DesignSystem';
 import { usePlatform } from '../context/PlatformContext';
 import {
+  applyDiscountVoucherAtomic,
   createNotification,
   fetchCollection,
   fetchDocById,
@@ -43,7 +45,6 @@ import type {
 export function PlansPage() {
   const { plans, classes, firebaseUser, navigate, notify, refreshAllData } = usePlatform();
   const [scopeTab, setScopeTab] = useState<'all' | 'full' | 'class'>('all');
-  const [voucherCode, setVoucherCode] = useState('');
   const [creatingPlanId, setCreatingPlanId] = useState<string | null>(null);
 
   const visiblePlans = plans.filter(
@@ -59,27 +60,6 @@ export function PlansPage() {
 
     setCreatingPlanId(plan.id);
     try {
-      let matchedVoucher: VoucherRecord | null = null;
-      let userRedemptionCount = 0;
-
-      if (voucherCode.trim()) {
-        const vouchers = await fetchCollection<VoucherRecord>(
-          'vouchers',
-          [['code', '==', voucherCode.trim().toUpperCase()]],
-          1
-        );
-        matchedVoucher = vouchers[0] ?? null;
-        if (!matchedVoucher) {
-          notify('error', `Discount voucher "${voucherCode.trim().toUpperCase()}" was not found.`);
-          setCreatingPlanId(null);
-          return;
-        }
-        const redemptions = await fetchCollection<VoucherRedemption>('voucher_redemptions', [
-          ['userId', '==', firebaseUser.uid],
-        ]);
-        userRedemptionCount = redemptions.filter((r) => r.voucherId === matchedVoucher!.id).length;
-      }
-
       const headers = await getAuthHeaders('POST', '/api/orders/calculate');
       const calcRes = await fetch('/api/orders/calculate', {
         method: 'POST',
@@ -90,8 +70,6 @@ export function PlansPage() {
           promotionalPrice: plan.promotionalPrice,
           accessScope: plan.accessScope,
           classId: plan.classId,
-          voucher: matchedVoucher,
-          userRedemptionCount,
         }),
       });
       const calcData = (await calcRes.json()) as {
@@ -99,19 +77,12 @@ export function PlansPage() {
         originalPrice?: number;
         discountAmount?: number;
         finalAmount?: number;
-        voucherError?: string;
         error?: string;
       };
 
       if (!calcRes.ok || !calcData.orderNo) {
         throw new Error(calcData.error || 'Server failed to calculate order pricing.');
       }
-      if (calcData.voucherError) {
-        notify('error', calcData.voucherError);
-        setCreatingPlanId(null);
-        return;
-      }
-
       const orderId = calcData.orderNo;
       await saveEntityDoc(
         'orders',
@@ -127,16 +98,15 @@ export function PlansPage() {
           ...(plan.classId ? { classId: plan.classId } : {}),
           durationMonths: plan.durationMonths,
           originalPrice: calcData.originalPrice ?? plan.price,
-          discountAmount: calcData.discountAmount ?? 0,
-          finalAmount: calcData.finalAmount ?? plan.price,
-          ...(matchedVoucher ? { voucherCode: matchedVoucher.code } : {}),
+          discountAmount: 0,
+          finalAmount: calcData.originalPrice ?? plan.price,
           status: 'pending_payment',
         },
         true
       );
 
       await refreshAllData();
-      notify('success', `Order ${calcData.orderNo} created with server-verified pricing.`);
+      notify('success', `Order ${calcData.orderNo} created. You can apply a discount voucher on the payment page.`);
       navigate(`/order/${calcData.orderNo}`);
     } catch (error) {
       const msg = error instanceof Error ? error.message : 'Order creation failed.';
@@ -160,16 +130,9 @@ export function PlansPage() {
           ]}
         />
 
-        <div className="flex items-center gap-2 w-full sm:w-auto">
-          <Ticket className="w-4 h-4 text-slate-400 shrink-0" />
-          <input
-            type="text"
-            placeholder="Voucher code (e.g. APEX20)"
-            value={voucherCode}
-            onChange={(e) => setVoucherCode(e.target.value.toUpperCase())}
-            className="min-h-[42px] px-3 py-2 text-xs font-mono uppercase placeholder:normal-case rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 w-full sm:w-64"
-          />
-        </div>
+        <p className="text-xs text-slate-500 dark:text-slate-400">
+          Discount vouchers can be applied securely after creating your order.
+        </p>
       </div>
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -266,7 +229,7 @@ export function PlansPage() {
 }
 
 export function OrderPaymentPage({ orderNo }: { orderNo: string }) {
-  const { orders, payments, paymentAccounts, firebaseUser, refreshAllData, navigate, notify } = usePlatform();
+  const { orders, payments, paymentAccounts, plans, firebaseUser, refreshAllData, navigate, notify } = usePlatform();
   const [loadedOrder, setLoadedOrder] = useState<OrderRecord | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -282,6 +245,8 @@ export function OrderPaymentPage({ orderNo }: { orderNo: string }) {
   const [bankName, setBankName] = useState('');
   const [receiptFile, setReceiptFile] = useState<File | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [orderVoucherCode, setOrderVoucherCode] = useState('');
+  const [applyingVoucher, setApplyingVoucher] = useState(false);
 
   useEffect(() => {
     if (selectedAccount && !selectedAccount.supportedMethods.includes(paymentMethod)) {
@@ -313,6 +278,44 @@ export function OrderPaymentPage({ orderNo }: { orderNo: string }) {
   }, [orderNo, orders]);
 
   const relatedPayments = payments.filter((p) => p.orderNo === orderNo || p.orderId === loadedOrder?.id);
+
+  const handleApplyOrderVoucher = async () => {
+    if (!firebaseUser || !loadedOrder) return;
+    if (loadedOrder.status !== 'pending_payment') {
+      notify('error', 'Voucher codes can only be applied before payment is submitted.');
+      return;
+    }
+    const cleanCode = orderVoucherCode.trim().toUpperCase();
+    if (!cleanCode) {
+      notify('error', 'Enter a voucher code first.');
+      return;
+    }
+
+    setApplyingVoucher(true);
+    try {
+      const result = await applyDiscountVoucherAtomic({
+        orderId: loadedOrder.id,
+        voucherCode: cleanCode,
+      });
+
+      setLoadedOrder({
+        ...loadedOrder,
+        originalPrice: result.originalPrice,
+        discountAmount: result.discountAmount,
+        finalAmount: result.finalAmount,
+        voucherCode: result.voucherCode,
+        voucherId: result.voucherId,
+        voucherRedemptionNumber: result.voucherRedemptionNumber,
+        voucherRedemptionId: result.voucherRedemptionId,
+      });
+      await refreshAllData();
+      notify('success', `Voucher ${result.voucherCode} applied. New payable amount: ৳${result.finalAmount}.`);
+    } catch (error) {
+      notify('error', error instanceof Error ? error.message : 'Could not apply voucher.');
+    } finally {
+      setApplyingVoucher(false);
+    }
+  };
 
   const handlePaymentSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -392,7 +395,7 @@ export function OrderPaymentPage({ orderNo }: { orderNo: string }) {
   return (
     <StudentShell title={`Order ${orderNo}`} breadcrumb="Monetization / Manual Payment">
       {loading ? (
-        <div className="p-8 text-sm text-slate-500">Loading order summary…</div>
+        <div className="p-8 text-sm text-slate-500"><L>Loading order summary…</L></div>
       ) : !loadedOrder ? (
         <EmptyState
           title="Order Not Found"
@@ -406,7 +409,7 @@ export function OrderPaymentPage({ orderNo }: { orderNo: string }) {
           <div className="lg:col-span-5 space-y-5">
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-mono text-slate-500">Order Reference</span>
+                <span className="text-xs font-mono text-slate-500"><L>Order Reference</L></span>
                 <span className="text-xs font-mono font-bold text-sky-700 dark:text-sky-400">
                   {loadedOrder.orderNo}
                 </span>
@@ -418,9 +421,44 @@ export function OrderPaymentPage({ orderNo }: { orderNo: string }) {
                 Scope: {loadedOrder.accessScope === 'full' ? 'Full Platform' : `Class (${loadedOrder.classId})`} · Duration: {loadedOrder.durationMonths} Month(s)
               </p>
 
+              {loadedOrder.status === 'pending_payment' && (
+                <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
+                  <label htmlFor="order-voucher-code" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    Discount Voucher Code
+                  </label>
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <input
+                      id="order-voucher-code"
+                      type="text"
+                      value={orderVoucherCode}
+                      onChange={(event) => setOrderVoucherCode(event.target.value.toUpperCase())}
+                      placeholder="Enter voucher code"
+                      autoComplete="off"
+                      className="min-h-[42px] flex-1 min-w-0 px-3 py-2 text-sm font-mono uppercase rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => void handleApplyOrderVoucher()}
+                      disabled={applyingVoucher || !orderVoucherCode.trim()}
+                      className="min-h-[42px] px-4 py-2 rounded-lg bg-sky-700 hover:bg-sky-800 disabled:opacity-50 text-white text-xs font-semibold whitespace-nowrap"
+                    >
+                      {applyingVoucher ? 'Applying…' : 'Apply Voucher'}
+                    </button>
+                  </div>
+                  {loadedOrder.voucherCode && (
+                    <p className="text-xs text-emerald-700 dark:text-emerald-400">
+                      Applied: {loadedOrder.voucherCode}
+                    </p>
+                  )}
+                  <p className="text-[11px] text-slate-500">
+                    Apply a valid discount voucher before submitting your payment.
+                  </p>
+                </div>
+              )}
+
               <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-1.5 text-sm">
                 <div className="flex justify-between">
-                  <span className="text-slate-600 dark:text-slate-400">Original Price</span>
+                  <span className="text-slate-600 dark:text-slate-400"><L>Original Price</L></span>
                   <span className="font-mono tabular-nums">৳{loadedOrder.originalPrice}</span>
                 </div>
                 {loadedOrder.discountAmount > 0 && (
@@ -430,7 +468,7 @@ export function OrderPaymentPage({ orderNo }: { orderNo: string }) {
                   </div>
                 )}
                 <div className="flex justify-between pt-2 border-t border-slate-200 dark:border-slate-800 font-bold text-base">
-                  <span>Final Payable Amount</span>
+                  <span><L>Final Payable Amount</L></span>
                   <span className="font-mono tabular-nums text-sky-700 dark:text-sky-400">
                     ৳{loadedOrder.finalAmount}
                   </span>
@@ -438,7 +476,7 @@ export function OrderPaymentPage({ orderNo }: { orderNo: string }) {
               </div>
 
               <div className="pt-3 border-t border-slate-200 dark:border-slate-800 text-xs">
-                <span className="text-slate-500">Current Order Status: </span>
+                <span className="text-slate-500"><L>Current Order Status:</L></span>
                 <span className="font-mono font-semibold uppercase text-slate-900 dark:text-slate-100">
                   {loadedOrder.status.replace('_', ' ')}
                 </span>
@@ -510,7 +548,7 @@ export function OrderPaymentPage({ orderNo }: { orderNo: string }) {
               <div className="bg-white dark:bg-slate-900 border border-amber-300 dark:border-amber-800 rounded-xl p-8">
                 <div className="flex items-center gap-2 text-amber-700 dark:text-amber-400 font-semibold text-sm mb-2">
                   <Receipt className="w-5 h-5" />
-                  <span>Pending Administrative Verification</span>
+                  <span><L>Pending Administrative Verification</L></span>
                 </div>
                 <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
                   We have received your manual payment details for ৳{loadedOrder.finalAmount}. Once an authorized administrator verifies your transaction ID, your subscription will activate automatically and you will be notified.
@@ -534,7 +572,7 @@ export function OrderPaymentPage({ orderNo }: { orderNo: string }) {
                   <div className="p-4 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-xs text-rose-800 dark:text-rose-200 flex items-start gap-2">
                     <XCircle className="w-4 h-4 shrink-0 mt-0.5" />
                     <div>
-                      <p className="font-semibold">Previous submission rejected</p>
+                      <p className="font-semibold"><L>Previous submission rejected</L></p>
                       <p className="mt-0.5">{relatedPayments[0].rejectionReason}. You may retry below.</p>
                     </div>
                   </div>
@@ -648,7 +686,7 @@ export function OrderPaymentPage({ orderNo }: { orderNo: string }) {
 
             {relatedPayments.length > 0 && (
               <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
-                <h3 className="text-sm font-bold font-display mb-3">Submission History for this Order</h3>
+                <h3 className="text-sm font-bold font-display mb-3"><L>Submission History for this Order</L></h3>
                 <div className="divide-y divide-slate-200 dark:divide-slate-800 text-xs">
                   {relatedPayments.map((p: PaymentRecord) => (
                     <div key={p.id} className="py-2.5 flex items-center justify-between gap-4">
@@ -737,7 +775,7 @@ export function RedeemVoucherPage() {
       <div className="max-w-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 sm:p-8">
         <div className="flex items-center gap-2 text-sky-700 dark:text-sky-400 text-sm font-semibold mb-2">
           <Ticket className="w-4 h-4" />
-          <span>Instant Subscription Activation</span>
+          <span><L>Instant Subscription Activation</L></span>
         </div>
         <h2 className="text-xl font-bold font-display text-slate-900 dark:text-slate-100">
           Enter Your Access Voucher Code
@@ -901,11 +939,11 @@ export function SubscriptionsPage() {
                 <table className="w-full text-sm text-left">
                   <thead className="border-b border-[var(--border-hairline)] text-xs text-slate-500 bg-slate-50/60 dark:bg-slate-950/40">
                     <tr>
-                      <th className="py-3 px-4 font-semibold">Order No</th>
-                      <th className="py-3 px-4 font-semibold">Plan</th>
-                      <th className="py-3 px-4 font-semibold text-right">Amount</th>
-                      <th className="py-3 px-4 font-semibold">Status</th>
-                      <th className="py-3 px-4 font-semibold text-right">Action</th>
+                      <th className="py-3 px-4 font-semibold"><L>Order No</L></th>
+                      <th className="py-3 px-4 font-semibold"><L>Plan</L></th>
+                      <th className="py-3 px-4 font-semibold text-right"><L>Amount</L></th>
+                      <th className="py-3 px-4 font-semibold"><L>Status</L></th>
+                      <th className="py-3 px-4 font-semibold text-right"><L>Action</L></th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--border-hairline)]">
@@ -937,12 +975,12 @@ export function SubscriptionsPage() {
                             {ord.status === 'pending_payment' || ord.status === 'rejected' ? (
                               <>
                                 <CreditCard className="w-3.5 h-3.5" />
-                                <span>Pay Now</span>
+                                <span><L>Pay Now</L></span>
                               </>
                             ) : (
                               <>
                                 <FileText className="w-3.5 h-3.5" />
-                                <span>Details</span>
+                                <span><L>Details</L></span>
                               </>
                             )}
                           </button>
